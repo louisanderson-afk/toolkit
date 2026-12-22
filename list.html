@@ -7,30 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Yes, maybe, no</title>
 <link rel="stylesheet" href="style.css">
-<style>
-main{padding-bottom:72px}
-details.card{gap:0;padding:4px 16px}
-summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 1.05rem var(--display)}
-summary::-webkit-details-marker{display:none}
-summary .n{font:600 .85rem var(--body);color:var(--muted);white-space:nowrap}
-.item{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:8px}
-.item p{font-weight:500}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pick button{min-height:44px;padding:6px;font-size:.95rem}
-.pick button[aria-pressed=true]{border-width:2px;font-weight:800}
-.pick [data-v=yes][aria-pressed=true]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.pick [data-v=maybe][aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
-.pick [data-v=no][aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
-.bar div{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.9rem}
-.bar .btn{min-height:44px;padding:8px 16px;flex:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.risks{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
-button:disabled{opacity:.5;cursor:default}
-#send summary{font:600 .95rem var(--body)}
-.toast{bottom:84px}
-#out{min-height:220px;font-size:.9rem}
-</style>
+<link rel="stylesheet" href="list.css">
 </head>
 <body>
 <main>
@@ -41,15 +18,13 @@ button:disabled{opacity:.5;cursor:default}
   </header>
   <p class="note">There are no right answers. "No" is always fine, you can skip anything, and you can change your mind at any time. Maybe means "ask me first". Your answers stay on this phone until you press submit.</p>
 
-  <div id="groups" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div id="groups" class="stack"></div>
 
   <section class="card">
     <label class="check"><input type="checkbox" id="more"> I'm okay with something more extreme</label>
     <p class="small muted">This opens a naughtier set of ideas. You're still covered up in all of them, and you can still say no to any. Leave it unticked if it's not for you, or untick it to hide them again.</p>
   </section>
-  <div id="extra" hidden style="display:flex;flex-direction:column;gap:12px"></div>
-
-  <div id="levels" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div id="extra" class="stack" hidden></div>
 
   <section class="card">
     <h2>In your own words</h2>
@@ -59,9 +34,13 @@ button:disabled{opacity:.5;cursor:default}
 
   <section class="card">
     <h2>Already off the table</h2>
-    <p class="small muted">You won't be asked about any of this: <span id="offNude">full nudity, </span>showing your face, body fluids or body products, meeting buyers or live video calls.</p>
+    <p class="small muted">You won't be asked about any of this here: full nudity, showing your face, body fluids or body products, meeting buyers or live video calls.</p>
   </section>
 
+  <section class="card" id="nextCard" hidden>
+    <label class="check"><input type="checkbox" id="next"> I'm open to even more extreme things, show me</label>
+    <p class="small muted">Nothing more opens here. Ticking this means you'll be sent a second list. It starts with naughty things in your socks or underwear and builds up slowly, and the later steps include nudity. Ticking it isn't agreeing to anything on that list, and leaving it unticked is a normal answer.</p>
+  </section>
   <section class="card" id="send">
     <h2>Submit your answers</h2>
     <p class="small muted">This sends them to the person who gave you this link. Only they can read them, by signing in. You can change your mind, then submit again to replace them.</p>
@@ -82,7 +61,7 @@ button:disabled{opacity:.5;cursor:default}
 
 <script src="shop.js"></script>
 <script>
-// To change the list, edit the lines below. Answers are stored against the exact wording.
+// To change the list, edit the lines below.
 const MAIN = [
   ['Socks and tights to sell', [
     'Ankle socks','Frilly or lacy socks','Fluffy or bed socks','Knee-highs','Thigh-highs','Tights','Stockings','Fishnets']],
@@ -126,184 +105,9 @@ const EXTRA = [
   ['Naughtier requests', [
     'Flirty chat with buyers','Buyers choosing the pose','Buyers choosing the story','Being called pet names','Being a bit bossy with buyers']]
 ];
-// Further levels. Each is only offered once the one before it is open, and each needs its own yes.
-// A level with "risks" shows them first, then a tick box and "are you sure?".
-const LEVELS = [
-  { id:'play', name:'Naughty things in socks or underwear',
-    ask:'Would you be okay with ideas about solo fun while wearing your socks or underwear? You stay covered in all of them.',
-    groups: [
-      ['Naughty in socks or underwear: items', [
-        'Socks I had solo fun in','Knickers I had solo fun in','Gym wear I had solo fun in']],
-      ['Naughty in socks or underwear: photos and clips', [
-        'Photos hinting at solo fun','Hand inside my knickers, nothing showing','A toy in the photo, not in use','Using a toy over my underwear','Clips with only my legs and socks in view','Clips in underwear, nothing showing']],
-      ['Naughty in socks or underwear: words and sound', [
-        'Telling the buyer what I did in them','Voice notes about it','Voice notes during it','Buyer suggests what I do in them']]
-    ] },
-  { id:'nude', name:'Nudity',
-    ask:'Is nudity something you would be okay with? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['It can\'t be taken back.','Anyone who gets a photo can save it, screenshot it and share it for good, even if you delete yours.'],
-      ['You could be recognised.','A face, tattoo, birthmark, voice or room can give you away, and that could reach family, friends or work.'],
-      ['Blur isn\'t a guarantee.','It can sometimes be partly undone, and the original photo still exists.'],
-      ['Someone could use it against you.','Some people threaten to share photos. The Revenge Porn Helpline (revengepornhelpline.org.uk) gives free, private help.'],
-      ['Other people may hold copies.','The "Clean a photo" button on your home page keeps every photo you open in it, before and after cleaning, in storage that the person who gave you this link can open. The Clean Copy tool in this toolkit doesn\'t keep any.'],
-      ['The site has to allow it.','Many don\'t. The ones that do will check your ID, and should check buyers\' ages.']],
-    groups: [
-      ['Nudity: what I would show', [
-        'Topless from behind','Topless from the front','Bare bum','Fully nude from behind','Fully nude from the front']],
-      ['Nudity: how I would show it', [
-        'Covered by my hands, hair or a sheet','Blurred','In shadow or as a silhouette','In the shower or bath','With only socks or stockings on','In a mirror, face hidden','In a short clip']],
-      ['Nudity: who could see it', [
-        'Only buyers on a site that checks ages','Only regular buyers','Anyone who buys a photo set','Custom photos for one buyer','Blurred teasers on social media']]
-    ] },
-  { id:'xnude', name:'Naughty nudity',
-    ask:'Would you be okay with ideas that are nude and sexual? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['Everything on the last list still applies.','It can be copied for good, you could be recognised, and "Clean a photo" keeps copies.'],
-      ['It\'s harder to live down.','If sexual photos or clips got out, the effect on work, family or relationships could be bigger than with other photos.'],
-      ['Clips give more away.','Your voice, the way you move and the room are all harder to hide than in a photo.'],
-      ['Buyers may push for more.','People who buy this often ask for the next thing. You never owe anyone more than you\'ve agreed to.'],
-      ['Fewer sites allow it.','It should only ever go on a site that checks your ID and buyers\' ages, never by private message.']],
-    groups: [
-      ['Naughty nudity: photos and clips', [
-        'Sexier nude poses','Close-up nude photos','Solo fun, hinted at','Solo fun, on show','With a toy','Nude clips','Clips with sound']],
-      ['Naughty nudity: limits', [
-        'Only on a site that checks ages','Only for regular buyers','Custom photos for one buyer','Custom clips for one buyer','Only with a set list of what I will do']]
-    ] }
-];
-const API = 'https://polite-meadow-08623f60f.8.azurestaticapps.net/api/answers';
-
-const LABEL = {yes:'Yes', maybe:'Maybe', no:'No'};
-let picks = {};
-try{ picks = JSON.parse(Shop.get('picks','{}')) || {} }catch(e){}
-let more = Shop.get('picks.more')==='1';
-const state = {}; LEVELS.forEach(l=>state[l.id]=Shop.get('picks.'+l.id));   // '', 'no' or 'yes'
-const offered = i => more && LEVELS.slice(0,i).every(l=>state[l.id]==='yes');
-const isOpen = i => offered(i) && state[LEVELS[i].id]==='yes';
-const list = () => MAIN.concat(more ? EXTRA : [], ...LEVELS.map((l,i)=>isOpen(i) ? l.groups : []));
-const closed = () => (more ? [] : ['More extreme ideas']).concat(LEVELS.filter((l,i)=>!isOpen(i)).map(l=>l.name));
-const total = () => list().reduce((n,[,items])=>n+items.length,0);
-const $ = id => document.getElementById(id);
-const key = (group,item) => group+' / '+item;
-const build = (groups,box) => groups.forEach(([group,items],i)=>{
-  const d = document.createElement('details'); d.className='card'; d.open = i===0; d.dataset.g = group;
-  d.innerHTML = `<summary><span>${Shop.esc(group)}</span><span class="n"></span></summary>`;
-  items.forEach(item=>{
-    const k = key(group,item), row = document.createElement('div');
-    row.className='item'; row.setAttribute('role','group'); row.setAttribute('aria-label',item);
-    row.innerHTML = `<p>${Shop.esc(item)}</p><div class="pick">`+Object.keys(LABEL).map(v=>`<button type="button" data-v="${v}">${LABEL[v]}</button>`).join('')+'</div>';
-    row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
-      if(picks[k]===b.dataset.v) delete picks[k]; else picks[k]=b.dataset.v;
-      Shop.set('picks',JSON.stringify(picks)); changed();
-    }));
-    row.dataset.k=k; d.appendChild(row);
-  });
-  $(box).appendChild(d);
-});
-build(MAIN,'groups'); build(EXTRA,'extra');
-LEVELS.forEach(l=>{
-  const gate = document.createElement('section'); gate.className='card'; gate.id='gate-'+l.id;
-  const box = document.createElement('div'); box.id='groups-'+l.id; box.style.cssText='display:flex;flex-direction:column;gap:12px';
-  $('levels').append(gate,box); build(l.groups,box.id);
-});
-$('more').checked = more;
-$('more').addEventListener('change',()=>{ more=$('more').checked; Shop.set('picks.more',more?'1':'0'); if(!more) setLevel(0,''); changed(); });
-for(const id of ['add','never']){
-  $(id).value = Shop.get('picks.'+id);
-  $(id).addEventListener('input',()=>{ Shop.set('picks.'+id,$(id).value); changed(); });
-}
-
-function summary(){
-  const out = ['My yes, maybe, no list'];
-  for(const v of Object.keys(LABEL)){
-    const lines = list().map(([g,items])=>[g,items.filter(i=>picks[key(g,i)]===v)]).filter(([,m])=>m.length)
-      .map(([g,m])=>`${g}:\n`+m.map(i=>'- '+i).join('\n'));
-    if(lines.length) out.push(`*${LABEL[v].toUpperCase()}*\n`+lines.join('\n\n'));
-  }
-  const add=$('add').value.trim(), never=$('never').value.trim();
-  if(add) out.push('*IDEAS TO ADD*\n'+add);
-  if(never) out.push('*NEVER*\n'+never);
-  const left = total()-answered();
-  if(left) out.push(`Not answered: ${left}`);
-  closed().forEach(n=>out.push(n+': not opened'));
-  return out.join('\n\n');
-}
-function answered(){ return list().reduce((n,[g,items])=>n+items.filter(i=>picks[key(g,i)]).length,0); }
-function paint(){
-  document.querySelectorAll('.item').forEach(r=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',picks[r.dataset.k]===b.dataset.v)));
-  $('extra').hidden = !more;
-  LEVELS.forEach((l,i)=>{ $('gate-'+l.id).hidden = !offered(i); $('groups-'+l.id).hidden = !isOpen(i); });
-  $('offNude').hidden = offered(1);
-  $('count').textContent = `${total()} general ideas. Tap one answer for each.`;
-  MAIN.concat(EXTRA,...LEVELS.map(l=>l.groups)).forEach(([g,items])=>{ const d=[...document.querySelectorAll('details')].find(x=>x.dataset.g===g);
-    d.querySelector('.n').textContent=`${items.filter(x=>picks[key(g,x)]).length} of ${items.length}`; });
-  $('done').textContent=`${answered()} of ${total()} answered`;
-  $('out').value=summary();
-}
-$('copy').onclick=()=>Shop.copy(summary());
-$('share').onclick=async()=>{
-  if(!navigator.share) return Shop.copy(summary());
-  try{ await navigator.share({text:summary()}) }catch(e){ if(e.name!=='AbortError') Shop.copy(summary()) }
-};
-let armed=0;
-$('clear').onclick=()=>{
-  if(!armed){ $('clear').textContent='Tap again to clear all your answers'; armed=setTimeout(()=>{armed=0;$('clear').textContent='Clear everything'},4000); return; }
-  clearTimeout(armed); armed=0; $('clear').textContent='Clear everything';
-  picks={}; Shop.set('picks','{}'); more=false; $('more').checked=false; Shop.set('picks.more','0'); setLevel(0,''); for(const id of ['add','never']){ $(id).value=''; Shop.set('picks.'+id,''); }
-  changed(); Shop.toast('Cleared');
-};
-
-// ---- Levels
-function setLevel(i,v){   // changing a level closes every level after it
-  LEVELS.slice(i).forEach((l,n)=>{ state[l.id] = n ? '' : v; Shop.set('picks.'+l.id,state[l.id]); drawGate(i+n); });
-}
-function button(label,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.onclick=fn; return b; }
-function drawGate(i,step){
-  const l = LEVELS[i], box = $('gate-'+l.id), choose = v=>{ setLevel(i,v); changed(); };
-  const draw = (html,...buttons)=>{ box.innerHTML=html; const row=document.createElement('div'); row.className='two'; row.style.gridTemplateColumns=buttons.length>1?'':'1fr'; row.append(...buttons); box.append(row); };
-  const title = `<h2>${Shop.esc(l.name)}</h2>`;
-  if(state[l.id]==='yes') return draw(title+`<p class="small muted">Open. That doesn't mean you've agreed to anything, and you can still say no to every idea.</p>`, button('Close and hide these',()=>choose('')));
-  if(state[l.id]==='no') return draw(title+`<p class="small muted">You've said no, and that's that.</p>`, button('Change my answer',()=>choose('')));
-  if(step!=='risks') return draw(title+`<p>${Shop.esc(l.ask)}</p><p class="small muted">You can skip this. Saying no is just as good an answer.</p>`,
-    button(l.risks?'Yes, show the risks':'Yes, show me',()=>{ if(!l.risks) return choose('yes'); drawGate(i,'risks'); box.scrollIntoView(); }), button('No, not for me',()=>choose('no')));
-  const yes = button("Yes, I'm sure",()=>choose('yes')); yes.disabled = true;
-  draw(title+`<p><b>Please read this first.</b></p><ul class="risks">${l.risks.map(([b,t])=>`<li><b>${Shop.esc(b)}</b> ${Shop.esc(t)}</li>`).join('')}</ul>
-    <p class="small muted">Saying yes only shows you some ideas. It isn't agreeing to take or sell anything, and nobody should be pushing you to say yes.</p>
-    <label class="check"><input type="checkbox"> I'm 18 or over, I've read this, and it's my own choice</label><h2>Are you sure?</h2>`, yes, button('No, not for me',()=>choose('no')));
-  box.querySelector('input').onchange = e=>{ yes.disabled = !e.target.checked; };
-}
-
-// ---- Submitting. Nothing leaves this phone until Submit is pressed. Only open levels are sent.
-function changed(){ paint(); if(Shop.get('picks.sent')) Shop.set('picks.changed','1'); drawSent(); }
-function drawSent(msg){
-  const at = Shop.get('picks.sent');
-  $('undo').hidden = !at; $('sent').hidden = !at && !msg;
-  $('submit').textContent = at ? 'Submit again' : 'Submit my answers';
-  $('sent').textContent = msg || (at ? `Submitted ${new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}.`+(Shop.get('picks.changed')==='1' ? " You've changed something since, so submit again to update it." : '') : '');
-}
-async function post(data,btn){
-  let id = Shop.get('picks.id');
-  if(!id){ id = [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''); Shop.set('picks.id',id); }
-  btn.disabled = true;
-  try{   // text/plain keeps this a simple request, so the browser needs no preflight
-    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id,...data}),signal:AbortSignal.timeout(20000)});
-    return r.ok;
-  }catch(e){ return false; }finally{ btn.disabled = false; }
-}
-$('submit').onclick = async()=>{
-  const n = answered(), t = Shop.get('picks.changed');
-  if(!n && !$('add').value.trim() && !$('never').value.trim()) return drawSent('There\'s nothing to submit yet. Tap a few answers first.');
-  Shop.set('picks.changed','0');
-  const ok = await post({ total:total(), closed:closed(), add:$('add').value.trim(), never:$('never').value.trim(),
-    answers:list().flatMap(([g,items])=>items.filter(i=>picks[key(g,i)]).map(i=>[g,i,picks[key(g,i)]])) }, $('submit'));
-  if(ok){ Shop.set('picks.sent',new Date().toISOString()); drawSent(); Shop.toast('Submitted'); }
-  else { Shop.set('picks.changed',t); drawSent("That didn't go through. Your answers are still safe on this phone. Try again, or open the section below to send them by WhatsApp."); }
-};
-$('undo').onclick = async()=>{
-  if(await post({remove:true},$('undo'))){ Shop.set('picks.sent',''); Shop.set('picks.changed','0'); drawSent('Taken back. Your answers are only on this phone now. The hidden backup is wiped after 14 days.'); }
-  else drawSent("That didn't go through, so your answers haven't been taken back yet. Try again in a moment.");
-};
-LEVELS.forEach((l,i)=>drawGate(i)); drawSent(); paint();
+const LIST = { store:'picks', title:'My yes, maybe, no list', groups:MAIN, more:EXTRA,
+  next:{ group:'Second, more extreme list', item:"I'm open to even more extreme things, show me" } };
 </script>
+<script src="list.js"></script>
 </body>
 </html>
