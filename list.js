@@ -38,7 +38,7 @@ LEVELS.forEach(l=>{
   const box = document.createElement('div'); box.id='groups-'+l.id; box.style.cssText='display:flex;flex-direction:column;gap:12px';
   $('levels').append(gate,box); build(l.groups,box.id);
 });
-if(EXTRA.length) $('more').addEventListener('change',()=>{ more=$('more').checked; Shop.set(S+'.more',more?'1':'0'); if(!more) setNext(false); changed(); });
+if(EXTRA.length) $('more').addEventListener('change',()=>{ more=$('more').checked; Shop.set(S+'.more',more?'1':'0'); changed(); });
 if(LIST.next) $('next').addEventListener('change',()=>{ setNext($('next').checked); changed(); });
 function setNext(v){ next = v; Shop.set(S+'.next',v?'1':'0'); }
 for(const id of ['add','never']){
@@ -66,7 +66,7 @@ function answered(){ return list().reduce((n,[g,items])=>n+items.filter(i=>picks
 function paint(){
   document.querySelectorAll('.item').forEach(r=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',picks[r.dataset.k]===b.dataset.v)));
   if(EXTRA.length){ $('more').checked = more; $('extra').hidden = !more; }
-  if(LIST.next){ $('next').checked = next; $('nextCard').hidden = !more; }
+  if(LIST.next){ $('next').checked = next; }
   LEVELS.forEach((l,i)=>{ $('gate-'+l.id).hidden = !offered(i); $('groups-'+l.id).hidden = !isOpen(i); });
   $('count').textContent = `${total()} ${LEVELS.length?'ideas so far':'general ideas'}. Tap one answer for each.`;
   MAIN.concat(EXTRA,...LEVELS.map(l=>l.groups)).forEach(([g,items])=>{ const d=[...document.querySelectorAll('details')].find(x=>x.dataset.g===g);
