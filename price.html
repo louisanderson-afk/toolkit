@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Price &amp; profit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.money{position:relative}
+.money input{padding-left:28px}
+.money::before{content:"£";position:absolute;left:12px;bottom:12px;color:var(--muted);font-weight:500}
+.pct input{padding-right:28px}
+.pct{position:relative}
+.pct::after{content:"%";position:absolute;right:12px;bottom:12px;color:var(--muted);font-weight:500}
+.addon{display:grid;grid-template-columns:auto 1fr 96px;align-items:center;gap:10px}
+.addon .money input{min-height:40px;padding-block:6px}
+.addon .money::before{bottom:9px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-variant-numeric:tabular-nums}
+.sum .total{font-weight:800;font-size:1.35rem;font-family:var(--display);color:var(--accent)}
+.sum dt{color:var(--muted)} .sum dd{margin:0;text-align:right;font-weight:600}
+.keep{background:var(--ok-soft);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.keep b{font-size:1.6rem;font-family:var(--display);color:var(--ok)}
+.keep.bad{background:var(--warn-soft)} .keep.bad b{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ Toolkit</a>
+  <header><h1>Price &amp; profit 💷</h1>
+    <p class="muted">Work out what to charge and what you actually keep. Your numbers are remembered on this phone.</p></header>
+
+  <section class="card">
+    <h2>The item</h2>
+    <label>Item
+      <select id="type">
+        <option value="socks">Socks</option>
+        <option value="underwear">Underwear</option>
+        <option value="gym">Gym wear (leggings, sports bra, top)</option>
+        <option value="other">Something else</option>
+      </select></label>
+    <div class="grid2">
+      <label>Base price (1 day)<span class="money"><input id="base" type="number" inputmode="decimal" min="0" step="0.5"></span></label>
+      <label>Days worn<input id="days" type="number" inputmode="numeric" min="1" step="1"></label>
+    </div>
+    <label>Each extra day adds<span class="money"><input id="perDay" type="number" inputmode="decimal" min="0" step="0.5"></span></label>
+  </section>
+
+  <section class="card">
+    <h2>Add-ons</h2>
+    <div id="addons" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Your costs</h2>
+    <div class="grid2">
+      <label>Item cost<span class="money"><input id="cost" type="number" inputmode="decimal" min="0" step="0.1"></span></label>
+      <label>Packaging<span class="money"><input id="pack" type="number" inputmode="decimal" min="0" step="0.1"></span></label>
+      <label>Postage<span class="money"><input id="post" type="number" inputmode="decimal" min="0" step="0.01"></span></label>
+      <label>Platform fee<span class="pct"><input id="feePct" type="number" inputmode="decimal" min="0" max="99" step="0.5"></span></label>
+    </div>
+    <label>Fixed fee per sale (if any)<span class="money"><input id="feeFixed" type="number" inputmode="decimal" min="0" step="0.05"></span></label>
+    <label class="check"><input type="checkbox" id="buyerPost"> Buyer pays postage on top</label>
+    <p class="small muted">Postage defaults to Royal Mail 2nd class large letter (£1.55). Check the current price at the post office, as it changes most years.</p>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>Result</h2>
+    <dl class="sum" style="margin:0">
+      <dt>Buyer pays</dt><dd class="total" id="oPrice"></dd>
+      <dt>Platform takes</dt><dd id="oFee"></dd>
+      <dt>Item, packaging and postage</dt><dd id="oCosts"></dd>
+    </dl>
+    <div class="keep" id="keepBox"><span>You keep</span><b id="oKeep"></b></div>
+    <p class="small muted" id="oMargin"></p>
+    <button id="copyLine">Copy price line for a listing</button>
+  </section>
+
+  <section class="card">
+    <h2>Work backwards</h2>
+    <label>I want to keep<span class="money"><input id="target" type="number" inputmode="decimal" min="0" step="1"></span></label>
+    <p id="oTarget" aria-live="polite"></p>
+  </section>
+
+  <button id="reset" class="big">Reset to defaults</button>
+</main>
+<script src="shop.js"></script>
+<script>
+const TYPE_BASE = {socks:15, underwear:20, gym:30, other:20};
+const DEFAULTS = {type:'socks', base:15, days:1, perDay:5, cost:2, pack:0.5, post:1.55, feePct:20, feeFixed:0, buyerPost:false, target:20,
+  addons:[
+    {name:'Gym session in them', price:5, on:false},
+    {name:'Extra photo set', price:5, on:false},
+    {name:'Numbered certificate', price:3, on:false},
+    {name:'Gift wrap', price:2, on:false},
+    {name:'Handwritten thank-you card', price:0, on:true}
+  ]};
+let S;
+try{ S = Object.assign(structuredClone(DEFAULTS), JSON.parse(Shop.get('price','{}'))) }catch(e){ S = structuredClone(DEFAULTS) }
+const $ = id => document.getElementById(id);
+const fields = ['base','days','perDay','cost','pack','post','feePct','feeFixed','target'];
+const gbp = n => (n<0?'−':'') + '£' + Math.abs(n).toFixed(2);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0 };
+
+function drawAddons(){
+  const box = $('addons'); box.innerHTML='';
+  S.addons.forEach((a,i)=>{
+    const row = document.createElement('div'); row.className='addon';
+    row.innerHTML = `<input type="checkbox" aria-label="Include ${Shop.esc(a.name)}" ${a.on?'checked':''}>
+      <input value="${Shop.esc(a.name)}" aria-label="Add-on name" style="min-height:40px;padding-block:6px">
+      <span class="money"><input type="number" inputmode="decimal" min="0" step="0.5" value="${a.price}" aria-label="Price"></span>`;
+    const [chk,name,price] = row.querySelectorAll('input');
+    chk.onchange = ()=>{ a.on = chk.checked; calc() };
+    name.oninput = ()=>{ a.name = name.value; save() };
+    price.oninput = ()=>{ a.price = num(price.value); calc() };
+    box.appendChild(row);
+  });
+}
+function load(){
+  $('type').value = S.type;
+  fields.forEach(f=> $(f).value = S[f]);
+  $('buyerPost').checked = S.buyerPost;
+  drawAddons();
+}
+function save(){ Shop.set('price', JSON.stringify(S)) }
+function calc(){
+  fields.forEach(f=> S[f] = num($(f).value));
+  S.type = $('type').value; S.buyerPost = $('buyerPost').checked;
+  const days = Math.max(1, Math.round(S.days));
+  const addons = S.addons.filter(a=>a.on).reduce((n,a)=>n+num(a.price),0);
+  const price = S.base + (days-1)*S.perDay + addons + (S.buyerPost ? S.post : 0);
+  const fee = price*S.feePct/100 + S.feeFixed;
+  const costs = S.cost + S.pack + S.post;
+  const keep = price - fee - costs;
+  $('oPrice').textContent = gbp(price);
+  $('oFee').textContent = gbp(fee);
+  $('oCosts').textContent = gbp(costs);
+  $('oKeep').textContent = gbp(keep);
+  $('keepBox').classList.toggle('bad', keep <= 0);
+  $('oMargin').textContent = price>0 ? `That's ${Math.round(keep/price*100)}% of what the buyer pays.` : '';
+  const extra = S.buyerPost ? S.post : 0;
+  const k = 1 - S.feePct/100;
+  if (k > 0){
+    const needed = (S.target + costs + S.feeFixed)/k;
+    const needBase = needed - (days-1)*S.perDay - addons - extra;
+    $('oTarget').innerHTML = `Charge <b>${gbp(needed)}</b> in total` + (needBase>0 ? `, so a base price of about <b>${gbp(needBase)}</b> with the days and add-ons above.` : '.');
+  } else $('oTarget').textContent = 'Check the platform fee.';
+  $('copyLine').dataset.text = `${days} day${days>1?'s':''} wear` + (S.addons.filter(a=>a.on && a.price>0).length ? ' + ' + S.addons.filter(a=>a.on && a.price>0).map(a=>a.name.toLowerCase()).join(', ') : '') + ` · ${gbp(price)}`;
+  save();
+}
+$('type').onchange = ()=>{ $('base').value = TYPE_BASE[$('type').value]; calc() };
+document.querySelectorAll('input').forEach(i=> i.addEventListener('input', calc));
+$('buyerPost').onchange = calc;
+$('copyLine').onclick = ()=> Shop.copy($('copyLine').dataset.text);
+$('reset').onclick = ()=>{ S = structuredClone(DEFAULTS); load(); calc(); Shop.toast('Reset') };
+load(); calc();
+</script>
+</body>
+</html>

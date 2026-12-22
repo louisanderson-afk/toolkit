@@ -1,0 +1,392 @@
+// Idea bank. Cute and cheeky, never explicit. Each theme has post ideas, captions and photo prompts.
+// Rules baked in: no raffles or giveaways, no fluids or body products, payments stay on the platform.
+const IDEAS = {
+  everyday: {
+    label: 'Everyday cute', emoji: '🌸',
+    posts: [
+      'Sock of the day: one photo, one pair, one emoji rating out of five',
+      'This or that poll: frilly ankle socks or stripy knee highs?',
+      'Show your sock drawer, tidied and colour sorted',
+      'Rate my outfit from the ankles down',
+      'Three pairs, three moods: pick which one matches your week',
+      'A tiny "day in the life" told only through what my feet did',
+      'Fun fact Friday: a sock fact nobody asked for',
+      'Shop restock reminder with a cheeky wink',
+      'Answer a sweet (and safe) question from the inbox',
+      'Close-up of a new texture: ribbed, frilled, fluffy or lace trim',
+      'Morning coffee and cosy socks, cropped at the knee',
+      'Poll: which colour should I wear tomorrow?',
+      'Before and after: brand new pair vs the same pair after a long day',
+      'Mini mood board of this week\'s colours',
+      'Weekly roundup: what sold, what\'s left, what\'s coming'
+    ],
+    captions: [
+      'Cute on the outside, a little bit cheeky on the inside 🌸',
+      'Today\'s pair has had a very busy day. They\'re tired. They\'re available 👀',
+      'Soft, pink and slightly mischievous. The socks, obviously.',
+      'Rate these out of 10. Wrong answers only 💕',
+      'My feet had a whole day out. You can have the souvenir 🧦',
+      'Sweet little pair, not-so-sweet little walk home ✨',
+      'Pick a pair, any pair. I\'ll do the rest 😇',
+      'Freshly worn, freshly listed. Link in bio 🌷',
+      'Some girls collect stamps. I collect steps 👣',
+      'Cosy, cute and completely sold out by tomorrow (probably)',
+      'Not saying they\'re the best pair I own. Just saying they were first in the drawer 😏',
+      'A little treat, from me to you 🎀',
+      'Tell me your favourite colour and I\'ll pretend I\'m not already wearing it',
+      'Ankle socks and good intentions 💗',
+      'Wore them all day so you don\'t have to'
+    ],
+    photos: [
+      'Feet up on a cushion, socks in focus, background softly blurred',
+      'Flat lay of three pairs in a fan shape on a pink blanket',
+      'Socks peeking out from under a duvet, morning light',
+      'Close-up of a frilly cuff against a knitted jumper',
+      'Feet crossed on a sofa arm with a mug in the corner of the frame',
+      'Socks hanging on a tiny washing line made of ribbon',
+      'Top-down shot of feet on a fluffy rug, toes pointed',
+      'Pair folded neatly with a handwritten tag that says "worn with love"',
+      'Socks on a bookshelf beside a candle (unlit) and a plant',
+      'Mirror shot from the knees down, outfit matched to the socks'
+    ]
+  },
+  gym: {
+    label: 'Gym days', emoji: '🏋️‍♀️',
+    posts: [
+      'Leg day check-in: the socks survived, just about',
+      'Gym bag reveal: what I actually pack',
+      'Workout playlist share with a sock in every song title (attempt)',
+      'Trainers off after a long session, socks still on',
+      'Step count screenshot plus the pair that earned it',
+      'Rest day vs gym day pairs, side by side',
+      'Poll: what workout should these socks do tomorrow?',
+      'Sports bra and leggings set restock teaser',
+      'Post-run flat lay: kit, water bottle, socks',
+      'Gym fail story told in three slides',
+      'Weekly gym streak tracker with a sock emoji per session',
+      'Choose my class: spin, HIIT or a very long walk',
+      'Sweaty selfie from the neck down, kit fully on'
+    ],
+    captions: [
+      'Leg day did not go easy on these 😮‍💨',
+      'One spin class, two sore legs, one very hard-working pair of socks',
+      'They\'ve done squats. They\'ve done lunges. They\'ve done enough 🏋️‍♀️',
+      'Gym kit: retired with honours. Available for adoption 💪',
+      'I came, I lifted, I listed',
+      'Cardio in these was a choice. A cheeky one 🏃‍♀️',
+      'Personal best today. The socks deserve a medal',
+      'Fresh in from the gym. Still warm from the walk home 😇',
+      '10,000 steps and not one complaint (from them)',
+      'These trainers socks worked harder than I did',
+      'If you\'ve ever wondered what a 5k smells like... no you haven\'t 😅',
+      'HIIT, sweat, repeat. Pair of the day is ready',
+      'Gym girl era, sock seller energy 💗',
+      'Treadmill: 1. Me: 0. Socks: sold?'
+    ],
+    photos: [
+      'Trainers half off, sock heel showing, gym bench in the background',
+      'Socks next to a water bottle and a step counter screen',
+      'Leggings rolled up at the ankle, white sports socks, gym floor',
+      'Kit laid out on the bed in the shape of a person after the session',
+      'Feet on a yoga mat, toes pointed, soft daylight',
+      'Gym bag open with a pair of socks tumbling out',
+      'Close-up of a sock band against trainer laces',
+      'Stretching on the floor, legs in a V, socks in focus',
+      'Sitting on a gym locker bench, legs crossed, faces out of shot',
+      'Mirror selfie from the shoulders down in full matching set'
+    ]
+  },
+  drops: {
+    label: 'New drops', emoji: '✨',
+    posts: [
+      'Countdown post: new drop in 3, 2, 1',
+      'Sneak peek: colour only, no full reveal yet',
+      'Unboxing new stock (fresh, unworn, waiting for their turn)',
+      'Drop day lineup in a neat row',
+      'Name the new collection: poll with three silly options',
+      'Limited edition reveal with numbered certificate shown',
+      'Only a few left: stock tracker graphic',
+      'Customer favourite back in stock',
+      'Behind the drop: why I picked these colours',
+      'New underwear set flat lay, styled on a hanger',
+      'Last call before a style retires for good',
+      'Mystery colour hint: guess from one emoji'
+    ],
+    captions: [
+      'New drop alert 🚨 They\'re cute. They\'re limited. They\'re yours if you\'re quick',
+      'Fresh pairs just landed and I\'ve already got plans for them 😏',
+      'Only a handful of these exist. Numbered, signed and very much worn by me ✨',
+      'Back by popular demand, because you lot are persistent 💕',
+      'The new collection has a name and it\'s ridiculous. Link in bio',
+      'Sneak peek only. Full reveal when they\'ve earned it 👀',
+      'Limited edition means limited. Don\'t say I didn\'t warn you',
+      'Restocked, refreshed and ready for a busy week',
+      'Introducing my new favourite pair. Sorry to the old favourite',
+      'Shop\'s updated! Treat yourself (or treat me, by treating yourself) 🎀',
+      'Last chance for this style. After this they\'re retired forever 🥲',
+      'Lace trim, pastel pink, very questionable intentions',
+      'Out now. Worn soon. Gone soon after 💨'
+    ],
+    photos: [
+      'New pairs lined up in a rainbow row on white bedding',
+      'Hand holding a fan of folded socks like playing cards',
+      'Stock piled into a heart shape on the floor',
+      'Single pair on a plate like a fancy dessert, with a fork',
+      'Numbered certificate next to the folded pair, softly lit',
+      'Tissue paper half opened with a sock poking out',
+      'Underwear set on a padded hanger against a pink wall',
+      'Close-up of a tag that reads "No. 01"',
+      'Pairs arranged as a countdown: 3, 2, 1',
+      'Shopping bag tipped over with new stock spilling out'
+    ]
+  },
+  bts: {
+    label: 'Behind the scenes', emoji: '🎀',
+    posts: [
+      'How I pack an order: discreet, cute, sealed',
+      'My packing station tour',
+      'What a week of orders looks like in one photo',
+      'Writing thank-you cards on a Sunday afternoon',
+      'Answering the most asked question (keep it sweet)',
+      'Sealing bags with a little sticker: satisfying video idea',
+      'Post office run in slippers (feet only)',
+      'My favourite part of running the shop',
+      'Small business confessions: three silly ones',
+      'How I choose what to wear each day',
+      'Thank you post for a milestone number of orders',
+      'Reviews roundup: kind words from happy customers (no names)'
+    ],
+    captions: [
+      'Packed with care, sealed with a sticker, sent with a wink 💌',
+      'Every order gets a handwritten note. Yes, even yours 😇',
+      'Sunday plans: thank-you cards, tea and a very full post bag',
+      'Discreet on the outside, cute on the inside 🎀',
+      'Behind every pair is a girl with a lot of tape',
+      'Running a tiny shop is 10% cute photos and 90% labels',
+      'You asked how I pack orders. It\'s mostly glitter and patience',
+      'Small shop, big love. Thank you for every order 💗',
+      'Off to the post box. Your parcel is in good hands',
+      'This is what happiness looks like (it\'s a full order list)',
+      'My little packing corner, tidy for once',
+      'Reading your messages makes my week. Keep them sweet 💕'
+    ],
+    photos: [
+      'Hands tying a ribbon around a small plain mailing bag',
+      'Desk flat lay: cards, stickers, pen, folded pair',
+      'Stack of plain envelopes ready to post, addresses hidden',
+      'Close-up of a heart sticker sealing a bag',
+      'Mug of tea next to a handwritten thank-you card',
+      'Feet in fluffy slippers next to a full post bag',
+      'Tidy shelf of stock in clear bags, labelled by colour',
+      'Hand writing "thank you" with a glitter pen',
+      'Overhead shot of a packing checklist with ticks',
+      'Pile of finished parcels, all addresses covered'
+    ]
+  },
+  christmas: {
+    label: 'Christmas', emoji: '🎄',
+    posts: [
+      'Advent of socks: a new festive pair every few days',
+      'Christmas jumper and matching socks, from the knees down',
+      'Last posting dates reminder (check the current Royal Mail dates)',
+      'Gift-wrapped order reveal',
+      'Elf on the shelf, but it\'s a sock',
+      'Festive bundle launch: socks, certificate and card',
+      'Poll: candy cane stripes or reindeer print?',
+      'Twelve days of Christmas, sock edition',
+      'Christmas Eve cosy night in post',
+      'Boxing Day lazy day pair',
+      'Santa hat on a pair of folded socks',
+      'Thank you for a magical year post'
+    ],
+    captions: [
+      'Santa\'s not the only one making a list 🎅',
+      'All I want for Christmas is... someone to buy these 🎄',
+      'Naughty or nice? These socks don\'t have to choose 😏',
+      'Festive, fluffy and only a little bit naughty',
+      'Wrapped with a bow. Worn with a wink 🎁',
+      'Treat yourself this Christmas. You\'ve been good (ish)',
+      'Jingle all the way to the checkout 🔔',
+      'Last posting day is coming. Get your order in, elves 🧝‍♀️',
+      'Dear Santa, I can explain the socks',
+      'Cosy night in, fire on, socks off (and listed) 🔥',
+      'Merry Christmas from my feet to your stocking',
+      'The most wonderful time of the year to treat yourself ✨',
+      'Under the tree? No. Under the duvet? Absolutely'
+    ],
+    photos: [
+      'Feet up by the Christmas tree, fairy lights blurred in the background',
+      'Red and white striped socks next to a candy cane',
+      'Folded pair inside a stocking hanging on the bedframe',
+      'Christmas jumper sleeves holding a mug, socks in the foreground',
+      'Pair wrapped in brown paper with a red ribbon',
+      'Santa hat perched on a folded pair',
+      'Feet in fluffy socks next to a wrapped present',
+      'Fairy lights wrapped around ankles (battery lights only)',
+      'Gingerbread biscuits (wrapped) beside a pair of festive socks',
+      'Advent calendar door open with a tiny sock inside'
+    ]
+  },
+  newyear: {
+    label: 'New Year', emoji: '🥂',
+    posts: [
+      'Year in socks: best-sellers of the year',
+      'New Year\'s resolutions, sock seller edition',
+      'Countdown outfit from the knees down',
+      'January gym comeback pair',
+      'Fresh start drop: new colours for a new year',
+      'Thank you post: what this year meant for the shop',
+      'Poll: what should I sell more of next year?',
+      'Glitter socks for New Year\'s Eve',
+      'Dry January cosy night in, socks and tea',
+      'Blue Monday pick-me-up pair'
+    ],
+    captions: [
+      'New year, same cheeky me 🥂',
+      'Resolution: more steps. Good news for you 👀',
+      'Ending the year in glitter and starting it in gym socks',
+      'New year, new drop, same sweet service 💕',
+      'My only resolution is to keep you all happy 😇',
+      'January gym girl: unstoppable (for at least a week)',
+      'Thank you for the best year yet. Here\'s to the next one ✨',
+      'Midnight kiss? How about a midnight sock drop',
+      'Fresh start, fresh pairs, fresh steps',
+      'Blue Monday? Pink socks fix that 💗',
+      'If your resolution is to treat yourself more, I can help',
+      'Countdown is on. So are the socks 🎆'
+    ],
+    photos: [
+      'Glitter socks with a party popper (unpopped) beside them',
+      'Feet up with a glass of something fizzy just in frame',
+      'Socks spelling out the new year in folded pairs',
+      'Trainers and fresh gym socks on a new year planner',
+      'Confetti scattered on a blanket around a pair',
+      'Clock showing almost midnight, socks in front',
+      'Cosy January: fluffy socks, blanket, rainy window',
+      'Sparkler-shaped sticker on a parcel',
+      'Stack of folded pairs tied with gold ribbon',
+      'Planner page that says "sell more socks" circled in pink'
+    ]
+  },
+  valentines: {
+    label: 'Valentine\'s', emoji: '💘',
+    posts: [
+      'Valentine\'s bundle launch: pair, certificate and love-note card',
+      'Red, pink or heart print: poll',
+      'Galentine\'s day post: shout out to my sock sisters',
+      'Love letter to my favourite pair',
+      'Valentine\'s order cut-off reminder',
+      'Heart-shaped flat lay of every pink pair',
+      'Single on Valentine\'s? Treat yourself post',
+      'Cupid\'s arrow sticker on every Valentine\'s parcel',
+      'Lace and hearts set reveal',
+      'Rate these Valentine\'s pairs out of 10 hearts'
+    ],
+    captions: [
+      'Roses are red, these socks are pink, they\'ve been worn all day, so what do you think? 💘',
+      'Be my Valentine? I\'ll even sign the card 💌',
+      'Love is in the air. And in the post, discreetly',
+      'Cupid made me do it 🏹',
+      'Single and ready to treat myself (and you)',
+      'Hearts on my socks, mischief in my eyes 😏',
+      'The only thing sweeter than chocolate is this pair 🍫',
+      'Valentine\'s bundle: one pair, one certificate, one very cheeky note',
+      'You had me at "add to basket" 💕',
+      'Galentine\'s, Valentine\'s, any-day-tine\'s',
+      'Sealed with a kiss sticker. Literally, it\'s a sticker 💋',
+      'Order by the cut-off and they\'ll arrive with love'
+    ],
+    photos: [
+      'Pink socks arranged in a heart on white bedding',
+      'Love letter envelope with a sock peeking out',
+      'Heart-shaped box (empty chocolate box) holding a folded pair',
+      'Feet in heart print socks on a red blanket',
+      'Lipstick kiss print on a card next to a pair (lipstick on the card, not the item)',
+      'Rose petals (fake) scattered around a lace set',
+      'Pair tied with a red ribbon in a bow',
+      'Cupid sticker on a plain parcel, close-up',
+      'Two pairs touching toes like they\'re in love',
+      'Handwritten "be mine" tag on a pink pair'
+    ]
+  },
+  spring: {
+    label: 'Spring & summer', emoji: '☀️',
+    posts: [
+      'First sunny day pair: ankle socks and trainers',
+      'Picnic blanket flat lay',
+      'Pastel spring drop',
+      'Summer walk step challenge',
+      'Easter egg hunt pair (hidden in the garden, found by me)',
+      'Festival season trainers and socks',
+      'Sun\'s out, socks... still on',
+      'Garden photoshoot behind the scenes',
+      'Summer gym kit restock',
+      'Heatwave long walk pair'
+    ],
+    captions: [
+      'Spring has sprung and so have the new pastels 🌷',
+      'Sunny day, long walk, very well loved pair ☀️',
+      'Picnic, park, pair of the day 🧺',
+      'Hot weather, hard-working socks. You know what that means 😏',
+      'Every bunny loves a fresh drop 🐰',
+      'Summer walks hit different in ankle socks',
+      'Sun\'s out, shop\'s open',
+      'Festival feet: muddy trainers not included',
+      'Pastels on, cheeky mode on 🌸',
+      'Long summer days, longer wear times 👀',
+      'Garden shoot today. The flowers were jealous'
+    ],
+    photos: [
+      'Feet on a picnic blanket, grass and daisies around',
+      'Ankle socks with white trainers on a sunny pavement',
+      'Pastel pairs hanging on a garden washing line',
+      'Feet dangling off a garden bench, flowers behind',
+      'Socks in a wicker basket with plastic Easter eggs',
+      'Sunglasses resting on a folded pair',
+      'Trainers and socks on a park bench, legs crossed',
+      'Golden hour light across ankles on a blanket',
+      'Pair of socks next to an ice lolly (wrapped)',
+      'Flower crown placed on a folded pair'
+    ]
+  },
+  autumn: {
+    label: 'Autumn & Halloween', emoji: '🍂',
+    posts: [
+      'Cosy season drop: chunky knits and thermal pairs',
+      'Leaf pile kick in boots, socks peeking out',
+      'Pumpkin spice and warm socks',
+      'Halloween costume from the knees down',
+      'Spooky striped socks reveal',
+      'Bonfire night cosy pair (sparklers not included)',
+      'Autumn walk step count',
+      'Rainy day in, socks and a film',
+      'Black Friday reminder (no discount pressure, just the drop)',
+      'Witchy week: one spooky pair a day'
+    ],
+    captions: [
+      'Cosy season is officially open 🍂',
+      'Boots on, leaves crunching, socks working hard',
+      'Trick or treat? Definitely treat 🎃',
+      'Spooky, striped and slightly wicked 🦇',
+      'Hocus pocus, add these to your basket 🧙‍♀️',
+      'Thermal socks, warm feet, warmer welcome',
+      'Rainy day, cosy pair, nowhere to be ☔',
+      'The only thing scary here is how fast these sold',
+      'Pumpkin patch? I prefer a sock patch',
+      'Bonfire night means extra cosy pairs 🎆',
+      'Sweater weather, sock weather, shop weather'
+    ],
+    photos: [
+      'Boots and knee socks in a pile of autumn leaves',
+      'Feet next to a pumpkin on a doorstep',
+      'Striped socks with a witch hat on the bed',
+      'Feet in thick knit socks by a rainy window',
+      'Mug of hot chocolate and a folded thermal pair',
+      'Fake cobweb draped over a black pair',
+      'Socks on a cosy blanket with a film playing out of focus',
+      'Leaf arranged on top of a folded pair',
+      'Wellies with fluffy socks poking out the top',
+      'Candle (unlit) and pumpkin with a spooky pair'
+    ]
+  }
+};

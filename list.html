@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Yes, maybe, no</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding-bottom:72px}
+details.card{gap:0;padding:4px 16px}
+summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 1.05rem var(--display)}
+summary::-webkit-details-marker{display:none}
+summary .n{font:600 .85rem var(--body);color:var(--muted);white-space:nowrap}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.item p{font-weight:500}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pick button{min-height:44px;padding:6px;font-size:.95rem}
+.pick button[aria-pressed=true]{border-width:2px;font-weight:800}
+.pick [data-v=yes][aria-pressed=true]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pick [data-v=maybe][aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.pick [data-v=no][aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.9rem}
+.bar .btn{min-height:44px;padding:8px 16px;flex:none}
+.toast{bottom:84px}
+#out{min-height:220px;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ Toolkit</a>
+  <header>
+    <h1>Yes, maybe, no</h1>
+    <p class="muted" id="count"></p>
+  </header>
+  <p class="note">There are no right answers. "No" is always fine, you can skip anything, and you can change your mind at any time. Maybe means "ask me first". Your answers stay on this phone until you send them.</p>
+
+  <div id="groups" style="display:flex;flex-direction:column;gap:12px"></div>
+
+  <section class="card">
+    <label class="check"><input type="checkbox" id="more"> I'm okay with something more extreme</label>
+    <p class="small muted">This opens a naughtier set of ideas. You're still covered up in all of them, and you can still say no to any. Leave it unticked if it's not for you, or untick it to hide them again.</p>
+  </section>
+  <div id="extra" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+
+  <section class="card">
+    <h2>In your own words</h2>
+    <label>Ideas I'd like to add <textarea id="add" placeholder="Anything we've missed"></textarea></label>
+    <label>Never, whatever the price <textarea id="never" placeholder="Things you don't want to be asked about"></textarea></label>
+  </section>
+
+  <section class="card">
+    <h2>Already off the table</h2>
+    <p class="small muted">Full nudity, showing your face, body fluids or body products, meeting buyers and live video calls. You don't need to answer for these.</p>
+  </section>
+
+  <section class="card" id="send">
+    <h2>Send your answers</h2>
+    <p class="small muted">Nothing is sent until you press a button and choose who gets it. Read it through first if you like.</p>
+    <textarea id="out" readonly aria-label="Your answers"></textarea>
+    <button class="primary big" id="share">Send my answers</button>
+    <button id="copy">Copy my answers</button>
+    <button id="clear">Clear everything</button>
+  </section>
+</main>
+<div class="bar"><div><span id="done" aria-live="polite"></span><a class="btn primary" href="#send">Finish</a></div></div>
+
+<script src="shop.js"></script>
+<script>
+// To change the list, edit the lines below. Answers are stored against the exact wording.
+const MAIN = [
+  ['Socks and tights to sell', [
+    'Ankle socks','Frilly or lacy socks','Fluffy or bed socks','Knee-highs','Thigh-highs','Tights','Stockings','Fishnets']],
+  ['Underwear to sell', [
+    'Cotton knickers','Lace knickers','Thongs','High-waisted or full knickers','Boy shorts','Bralettes','Bras','Matching sets']],
+  ['Gym and sleep things to sell', [
+    'Gym socks','Sports bras','Gym shorts','Leggings','Crop tops','Sleep shorts','Sleep tops','Satin cami sets','Scrunchies']],
+  ['How long I wear things', [
+    'Worn for one day','Worn for two or three days','Worn for a week','Slept in','Worn for a workout','Worn on a night out','Worn to work','Buyer chooses the day or activity']],
+  ['Photos of the items', [
+    'Item on its own, not on me','Item next to a note with the date','Worn socks close up','Item being packed or wrapped','Proof photo of me wearing socks']],
+  ['Photos of me', [
+    'Feet, with socks on','Bare feet','Legs up to the knee','Hands','Sock and leg photos','Full outfit photos, face cropped out','Mirror photos, face hidden','Gym wear photos','Sleepwear photos','Photos in heels']],
+  ['Posts for social media', [
+    'Cute sock posts','Cheeky captions','Polls that let followers choose what I wear','Countdowns to an item being ready']],
+  ['Stories that go with an item', [
+    'Sweet, everyday stories','Gym and sweaty day stories','Night out stories','Lazy day stories','Made-up stories, labelled as made up']],
+  ['Voice and video', [
+    'Friendly voice notes','Short clips of socks and feet','Packing or unboxing clips']],
+  ['Extras in the parcel', [
+    'Handwritten note','Lipstick kiss on a card','Spray of my perfume','Printed photo','Certificate with the wear dates','Cheeky "evidence bag" label','Small surprise gift','Buyer\'s name on a card']],
+  ['Buyers and custom requests', [
+    'Chatting with buyers on the selling site','Buyers choosing the item or colour','Custom photo sets','Regulars getting first pick','Bundles and discounts']]
+];
+// Hidden until the "something more extreme" box is ticked.
+const EXTRA = [
+  ['More of me in photos', [
+    'Thighs','Hips and waist','Stomach','Back and shoulders','Bum, with underwear on','Cleavage, with a bra or top on']],
+  ['Underwear photos', [
+    'Knickers photos from the front','Knickers photos from behind','Bra or bralette photos','Photos in stockings','Lying on the bed','Bending over or kneeling','Worn knickers laid out on the bed','Proof photo of me wearing the underwear']],
+  ['Teasing photos, still covered', [
+    'Pulling socks up or down','Knickers peeking out of jeans or shorts','Up-the-skirt style, with knickers on','Taking off a top, with a bra on','Bra strap slipping off a shoulder','Knickers around my ankles, legs only','Holding up what I just took off','Wrapped in a sheet or towel','Oversized shirt and not much else on show','Wet T-shirt style, with something under it','Bare back, nothing else showing']],
+  ['Blurred and hidden photos', [
+    'Bum blurred, with underwear on','Chest blurred, with a bra on','Most of the photo blurred except the socks','Silhouette behind a curtain or steamy glass','An emoji or sticker over the teasing bit','"Guess what\'s under the blur" posts','Selling a clearer version of a blurred photo']],
+  ['Naughtier posts', [
+    'Flirty captions','Filthy but not explicit captions','"Dare me" posts','Underwear photos on public pages','Teasing photos only for paying buyers']],
+  ['Naughtier stories', [
+    'Date night stories','Home alone stories','Stories hinting at solo fun','Stories hinting I was with someone','Stories about the buyer','Fantasy stories, labelled as fantasy']],
+  ['Naughtier voice and video', [
+    'Flirty voice notes','Reading a naughty story aloud','Clips of me taking socks off','Clips of me taking knickers off, nothing showing','Trying-on clips, face hidden','Clips made for one buyer']],
+  ['Naughtier requests', [
+    'Flirty chat with buyers','Buyers choosing the pose','Buyers choosing the story','Being called pet names','Being a bit bossy with buyers']]
+];
+
+const LABEL = {yes:'Yes', maybe:'Maybe', no:'No'};
+let picks = {};
+try{ picks = JSON.parse(Shop.get('picks','{}')) || {} }catch(e){}
+let more = Shop.get('picks.more')==='1';
+const list = () => more ? MAIN.concat(EXTRA) : MAIN;
+const total = () => list().reduce((n,[,items])=>n+items.length,0);
+const $ = id => document.getElementById(id);
+const key = (group,item) => group+' / '+item;
+const build = (groups,box) => groups.forEach(([group,items],i)=>{
+  const d = document.createElement('details'); d.className='card'; d.open = i===0; d.dataset.g = group;
+  d.innerHTML = `<summary><span>${Shop.esc(group)}</span><span class="n"></span></summary>`;
+  items.forEach(item=>{
+    const k = key(group,item), row = document.createElement('div');
+    row.className='item'; row.setAttribute('role','group'); row.setAttribute('aria-label',item);
+    row.innerHTML = `<p>${Shop.esc(item)}</p><div class="pick">`+Object.keys(LABEL).map(v=>`<button type="button" data-v="${v}">${LABEL[v]}</button>`).join('')+'</div>';
+    row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      if(picks[k]===b.dataset.v) delete picks[k]; else picks[k]=b.dataset.v;
+      Shop.set('picks',JSON.stringify(picks)); paint();
+    }));
+    row.dataset.k=k; d.appendChild(row);
+  });
+  $(box).appendChild(d);
+});
+build(MAIN,'groups'); build(EXTRA,'extra');
+$('more').checked = more;
+$('more').addEventListener('change',()=>{ more=$('more').checked; Shop.set('picks.more',more?'1':'0'); paint(); });
+for(const id of ['add','never']){
+  $(id).value = Shop.get('picks.'+id);
+  $(id).addEventListener('input',()=>{ Shop.set('picks.'+id,$(id).value); paint(); });
+}
+
+function summary(){
+  const out = ['My yes, maybe, no list'];
+  for(const v of Object.keys(LABEL)){
+    const lines = list().map(([g,items])=>[g,items.filter(i=>picks[key(g,i)]===v)]).filter(([,m])=>m.length)
+      .map(([g,m])=>`${g}:\n`+m.map(i=>'- '+i).join('\n'));
+    if(lines.length) out.push(`*${LABEL[v].toUpperCase()}*\n`+lines.join('\n\n'));
+  }
+  const add=$('add').value.trim(), never=$('never').value.trim();
+  if(add) out.push('*IDEAS TO ADD*\n'+add);
+  if(never) out.push('*NEVER*\n'+never);
+  const left = total()-answered();
+  if(left) out.push(`Not answered: ${left}`);
+  if(!more) out.push('More extreme ideas: not opened');
+  return out.join('\n\n');
+}
+function answered(){ return list().reduce((n,[g,items])=>n+items.filter(i=>picks[key(g,i)]).length,0); }
+function paint(){
+  document.querySelectorAll('.item').forEach(r=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',picks[r.dataset.k]===b.dataset.v)));
+  $('extra').hidden = !more;
+  $('count').textContent = `${total()} general ideas. Tap one answer for each.`;
+  MAIN.concat(EXTRA).forEach(([g,items])=>{ const d=[...document.querySelectorAll('details')].find(x=>x.dataset.g===g);
+    d.querySelector('.n').textContent=`${items.filter(x=>picks[key(g,x)]).length} of ${items.length}`; });
+  $('done').textContent=`${answered()} of ${total()} answered`;
+  $('out').value=summary();
+}
+$('copy').onclick=()=>Shop.copy(summary());
+$('share').onclick=async()=>{
+  if(!navigator.share) return Shop.copy(summary());
+  try{ await navigator.share({text:summary()}) }catch(e){ if(e.name!=='AbortError') Shop.copy(summary()) }
+};
+let armed=0;
+$('clear').onclick=()=>{
+  if(!armed){ $('clear').textContent='Tap again to clear all your answers'; armed=setTimeout(()=>{armed=0;$('clear').textContent='Clear everything'},4000); return; }
+  clearTimeout(armed); armed=0; $('clear').textContent='Clear everything';
+  picks={}; Shop.set('picks','{}'); more=false; $('more').checked=false; Shop.set('picks.more','0'); for(const id of ['add','never']){ $(id).value=''; Shop.set('picks.'+id,''); }
+  paint(); Shop.toast('Cleared');
+};
+paint();
+</script>
+</body>
+</html>

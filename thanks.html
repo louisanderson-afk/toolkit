@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Thank-you cards</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page{size:A4 portrait;margin:0}
+.previewWrap{overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff}
+.sheet{width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#fff;transform-origin:top left}
+.sheet.one{width:105mm;height:148.5mm;grid-template-columns:1fr;grid-template-rows:1fr}
+.tcard{position:relative;border:.2mm dashed #e2c6d2;padding:12mm 10mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4mm;
+  background:var(--bgc,#fff4f8);color:#3a2230;font-family:Georgia,serif;overflow:hidden}
+.sheet.one .tcard{border:none}
+.tcard .deco{font-size:9mm;line-height:1}
+.tcard .hi{font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-size:11mm;color:var(--c,#d6739a);line-height:1.1}
+.tcard .msg{font-size:4.4mm;line-height:1.5;white-space:pre-line}
+.tcard .sig{font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-size:8mm;color:#3a2230;margin-top:2mm}
+.tcard .ps{font-family:var(--body);font-size:3.2mm;color:#7a6070;margin-top:1mm}
+.tcard .corner{position:absolute;font-size:6mm;opacity:.8}
+.tcard .tl{top:5mm;left:6mm} .tcard .br{bottom:5mm;right:6mm}
+@media print{
+  body{padding:0;background:#fff} main{display:block;max-width:none}
+  .previewWrap{border:none;border-radius:0;overflow:visible;height:auto!important}
+  .sheet{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="noprint" style="display:flex;flex-direction:column;gap:16px">
+    <a class="back" href="./">‹ Toolkit</a>
+    <header><h1>Thank-you cards 💌</h1>
+      <p class="muted">Pick a style, tweak the words, then print four to a page and cut along the dotted lines.</p></header>
+    <div class="chips" id="styles" role="group" aria-label="Card style"></div>
+  </div>
+
+  <div class="previewWrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+
+  <div class="noprint" style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <label>Greeting<input id="hi"></label>
+      <label>Message<textarea id="msg" rows="5"></textarea></label>
+      <button id="shuffle">↻ Another message in this style</button>
+      <label>Sign off<input id="sign"></label>
+      <label>Small print (optional)<input id="ps" placeholder="e.g. A review on the site means the world 💕"></label>
+      <label>Cards per sheet<select id="per"><option value="4">4 on A4 (cut into four)</option><option value="1">1 card only (A6)</option></select></label>
+    </section>
+    <button class="primary big" id="print">Print or save as PDF</button>
+    <p class="note">Keep cards first name only (or no name at all), and never write your address or anything that could identify you.</p>
+  </div>
+</main>
+<script src="shop.js"></script>
+<script>
+const STYLES = {
+  sweet:{label:'🌸 Sweet', c:'#d6739a', bg:'#fff4f8', deco:'🌸', corners:['🎀','💗'], hi:'Thank you!', msgs:[
+    'Thank you so much for your order.\nI hope they make you smile as much as I did wearing them.',
+    'You\'re a total sweetheart for supporting my little shop.\nI hope you love them!',
+    'Packed with care, sealed with a wink.\nThank you for being so lovely.',
+    'Every order makes my day.\nThis one made my whole week.']},
+  cheeky:{label:'😏 Cheeky', c:'#c2416f', bg:'#fff0f4', deco:'😘', corners:['💋','✨'], hi:'Well hello…', msgs:[
+    'Look who has excellent taste.\nThank you for treating yourself (and me).',
+    'They\'ve had quite the adventure.\nNow it\'s their turn to keep you company.',
+    'Worn with love, packed with mischief.\nThank you, you little treat.',
+    'I hope you enjoy opening this as much as I enjoyed earning it 😇']},
+  gym:{label:'🏋️‍♀️ Gym', c:'#e0567a', bg:'#fff5f2', deco:'💪', corners:['🏃‍♀️','🔥'], hi:'You did it!', msgs:[
+    'These worked hard so you didn\'t have to.\nThank you for your order!',
+    'Leg day survivor, now all yours.\nThanks for supporting a gym girl.',
+    'Every step, every squat, every rep.\nThank you for cheering me on.',
+    'Certified sweaty session.\nThank you, champ!']},
+  christmas:{label:'🎄 Christmas', c:'#b7313f', bg:'#fff6f4', deco:'🎄', corners:['❄️','🎁'], hi:'Merry Christmas!', msgs:[
+    'Thank you for making my Christmas so merry.\nI hope this little gift makes yours sparkle.',
+    'Santa checked his list twice.\nYou\'re definitely on the nice one (mostly).',
+    'Wrapped with love and a little bit of mischief.\nHappy holidays!',
+    'Thank you for a magical year.\nHere\'s to a cosy, cheeky Christmas.']},
+  valentine:{label:'💘 Valentine', c:'#c23b4a', bg:'#fff1f2', deco:'💘', corners:['💌','💕'], hi:'Be mine?', msgs:[
+    'Roses are red, these came from me,\nthank you so much, you\'re lovely, you see.',
+    'Sending you a little love in the post.\nThank you for your order, Valentine.',
+    'Cupid told me you\'d be back.\nThank you for the love!',
+    'Sealed with a kiss (sticker).\nHappy Valentine\'s Day!']},
+  newyear:{label:'🥂 New Year', c:'#a9822e', bg:'#fffaf0', deco:'🥂', corners:['✨','🎆'], hi:'Happy New Year!', msgs:[
+    'Thank you for being part of my year.\nHere\'s to an even cheekier one.',
+    'New year, same sweet you.\nThank you for your order!',
+    'Starting the year with a treat.\nGood choice. Thank you!']}
+};
+const $ = id => document.getElementById(id);
+let S; try{ S = JSON.parse(Shop.get('card','{}')) }catch(e){ S = {} }
+S.style = STYLES[S.style] ? S.style : 'sweet';
+if(!S.sign || (S.sign==='Love, me x' && Shop.sign())) S.sign = Shop.sign() ? `Love, ${Shop.sign()} x` : 'Love, me x';
+S.per = S.per || '4';
+function useStyle(k, keepText){
+  S.style = k; const st = STYLES[k];
+  if(!keepText){ S.hi = st.hi; S.msg = st.msgs[0]; S.msgIdx = 0 }
+  document.querySelectorAll('#styles .chip').forEach(b=> b.setAttribute('aria-pressed', b.dataset.key===k));
+  load(); render();
+}
+function load(){ ['hi','msg','sign','ps','per'].forEach(f=> $(f).value = S[f] ?? '') }
+function render(){
+  ['hi','msg','sign','ps','per'].forEach(f=> S[f] = $(f).value); Shop.set('card', JSON.stringify(S));
+  const st = STYLES[S.style], sh = $('sheet'), n = S.per==='1'?1:4;
+  sh.className = 'sheet' + (n===1?' one':'');
+  sh.style.setProperty('--c', st.c); sh.style.setProperty('--bgc', st.bg);
+  const one = `<div class="tcard"><span class="corner tl">${st.corners[0]}</span><span class="corner br">${st.corners[1]}</span>
+    <div class="deco">${st.deco}</div><div class="hi">${Shop.esc(S.hi)}</div><div class="msg">${Shop.esc(S.msg)}</div>
+    <div class="sig">${Shop.esc(S.sign)}</div>${S.ps?`<div class="ps">${Shop.esc(S.ps)}</div>`:''}</div>`;
+  sh.innerHTML = one.repeat(n);
+  document.querySelector('#pageSizeCard')?.remove();
+  if(n===1){ const s=document.createElement('style'); s.id='pageSizeCard'; s.textContent='@page{size:A6 portrait;margin:0}'; document.head.appendChild(s) }
+  fit();
+}
+function fit(){ const c=$('sheet'), w=$('wrap'); c.style.transform='none'; const s=Math.min(1,w.clientWidth/c.offsetWidth); c.style.transform=`scale(${s})`; w.style.height=c.offsetHeight*s+'px' }
+const box = $('styles');
+for(const k in STYLES){ const b=document.createElement('button'); b.className='chip'; b.dataset.key=k; b.textContent=STYLES[k].label; b.onclick=()=>useStyle(k); box.appendChild(b) }
+$('shuffle').onclick = ()=>{ const m=STYLES[S.style].msgs; S.msgIdx=((S.msgIdx||0)+1)%m.length; $('msg').value=m[S.msgIdx]; render() };
+document.querySelectorAll('input,textarea,select').forEach(el=> el.addEventListener('input', render));
+$('print').onclick = ()=> window.print();
+addEventListener('resize', fit);
+useStyle(S.style, S.msg!==undefined);
+</script>
+</body>
+</html>

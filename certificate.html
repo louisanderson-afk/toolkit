@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Certificate maker</title>
+<link rel="stylesheet" href="style.css">
+<style id="pageSize">@page{size:A5 landscape;margin:0}</style>
+<style>
+.previewWrap{overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff}
+.cert{width:210mm;height:148mm;background:#fffafc;color:#3a2230;position:relative;font-family:Georgia,"Times New Roman",serif;
+  transform-origin:top left;display:flex;align-items:center;justify-content:center;padding:10mm}
+.cert .frame{position:absolute;inset:7mm;border:1.2mm solid var(--c,#d6739a);border-radius:4mm}
+.cert .frame::after{content:"";position:absolute;inset:2mm;border:.4mm solid var(--c,#d6739a);border-radius:2.5mm}
+.cert .inner{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3.2mm;width:100%}
+.cert .shop{font-size:4.2mm;letter-spacing:.35em;text-transform:uppercase;color:var(--c,#d6739a);font-family:var(--body);font-weight:700}
+.cert h3{font-size:11mm;font-weight:400;font-style:italic;margin:0;font-family:Georgia,serif}
+.cert .no{font-family:var(--body);font-weight:800;font-size:6.5mm;background:var(--c,#d6739a);color:#fff;border-radius:999px;padding:1.5mm 6mm}
+.cert .item{font-size:6mm;margin-top:1mm}
+.cert .details{font-size:4.3mm;color:#6e5563;max-width:150mm;line-height:1.45}
+.cert .foot{display:flex;justify-content:space-between;align-items:flex-end;width:150mm;margin-top:5mm;font-size:3.8mm;font-family:var(--body);color:#6e5563}
+.cert .sig{font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-size:9mm;color:#3a2230;border-bottom:.3mm solid #b89aa8;padding:0 6mm 1mm;min-width:55mm;text-align:center}
+.cert .seal{position:absolute;right:16mm;top:15mm;width:22mm;height:22mm;border-radius:50%;background:var(--c,#d6739a);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--body);font-weight:800;font-size:3mm;text-align:center;line-height:1.1;transform:rotate(12deg);box-shadow:0 0 0 1mm #fffafc,0 0 0 1.4mm var(--c,#d6739a)}
+.cert.a4{width:297mm;height:210mm}
+.cert.a4 .inner{transform:scale(1.35)}
+.cert.a4 .seal{right:22mm;top:20mm}
+@media print{
+  body{padding:0;background:#fff} main{display:block;max-width:none}
+  .previewWrap{border:none;border-radius:0;overflow:visible;height:auto!important}
+  .cert{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="noprint" style="display:flex;flex-direction:column;gap:16px">
+    <a class="back" href="./">‹ Toolkit</a>
+    <header><h1>Certificate maker 📜</h1>
+      <p class="muted">Numbered certificates for limited editions. Print, or choose "Save as PDF" in the print screen.</p></header>
+  </div>
+
+  <div class="previewWrap" id="wrap"><div class="cert" id="cert">
+    <div class="frame"></div>
+    <div class="seal" id="pSeal">LIMITED<br>EDITION</div>
+    <div class="inner">
+      <div class="shop" id="pShop"></div>
+      <h3 id="pTitle"></h3>
+      <div class="no" id="pNo"></div>
+      <div class="item" id="pItem"></div>
+      <div class="details" id="pDetails"></div>
+      <div class="foot"><span id="pDate"></span><span class="sig" id="pSig"></span></div>
+    </div>
+  </div></div>
+
+  <div class="noprint" style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <label>Edition name<input id="edition" placeholder="e.g. Pink Lace Collection"></label>
+      <div class="grid2">
+        <label>Number<input id="num" type="number" inputmode="numeric" min="1"></label>
+        <label>Out of<input id="of" type="number" inputmode="numeric" min="1"></label>
+      </div>
+      <label>Item<input id="item" placeholder="e.g. White frilly ankle socks"></label>
+      <label>Wear details<textarea id="details" placeholder="e.g. Worn for 2 days, including one leg day at the gym."></textarea></label>
+      <div class="grid2">
+        <label>Date<input id="date" type="date"></label>
+        <label>Colour<select id="colour">
+          <option value="#d6739a">Rose pink</option><option value="#9b6fc4">Lilac</option>
+          <option value="#c9a24a">Gold</option><option value="#2f2a33">Classic black</option><option value="#c23b4a">Valentine red</option><option value="#2f7a5b">Christmas green</option>
+        </select></label>
+      </div>
+      <label>Title<input id="title"></label>
+      <label>Size<select id="size"><option value="a5">A5 (half an A4 sheet)</option><option value="a4">A4 full page</option></select></label>
+      <label class="check"><input type="checkbox" id="seal" checked> Show "limited edition" seal</label>
+      <p class="small muted">Signed as <b id="signName"></b>. Change it on the toolkit home page under "Your shop details".</p>
+    </section>
+    <button class="primary big" id="print">Print or save as PDF</button>
+    <button class="big" id="next">Next number ›</button>
+    <p class="note">Tip: number only the pieces you'll really make, and keep a list of who got which number. It makes the edition feel special and avoids double numbering.</p>
+  </div>
+</main>
+<script src="shop.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const F = ['edition','num','of','item','details','date','colour','title','size'];
+const D = {edition:'', num:1, of:10, item:'', details:'', date:new Date().toISOString().slice(0,10), colour:'#d6739a', title:'Certificate of Authenticity', size:'a5'};
+let S; try{ S = Object.assign({}, D, JSON.parse(Shop.get('cert','{}'))) }catch(e){ S = {...D} }
+S.date = D.date;
+F.forEach(f=> $(f).value = S[f]);
+$('seal').checked = Shop.get('certSeal','1')==='1';
+function fmtDate(v){ if(!v) return ''; const d=new Date(v+'T12:00'); return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) }
+function render(){
+  F.forEach(f=> S[f] = $(f).value); Shop.set('cert', JSON.stringify(S)); Shop.set('certSeal', $('seal').checked?'1':'0');
+  const c = $('cert');
+  c.style.setProperty('--c', S.colour);
+  c.classList.toggle('a4', S.size==='a4');
+  $('pageSize').textContent = `@page{size:${S.size==='a4'?'A4':'A5'} landscape;margin:0}`;
+  $('pShop').textContent = Shop.name();
+  $('pTitle').textContent = S.title || 'Certificate of Authenticity';
+  const n = String(S.num||1).padStart(String(S.of||'').length,'0');
+  $('pNo').textContent = S.of ? `No. ${n} of ${S.of}` : `No. ${n}`;
+  $('pItem').textContent = [S.item, S.edition && `from the ${S.edition}`].filter(Boolean).join(', ') || 'Your item';
+  $('pDetails').textContent = S.details || 'This certifies that this piece is an original, personally worn by me and numbered as part of a limited edition.';
+  $('pDate').textContent = fmtDate(S.date);
+  $('pSig').textContent = Shop.sign() || ' ';
+  $('signName').textContent = Shop.sign() || '(not set yet)';
+  $('pSeal').hidden = !$('seal').checked;
+  fit();
+}
+function fit(){
+  const c=$('cert'), w=$('wrap'); c.style.transform='none';
+  const s = w.clientWidth / c.offsetWidth; c.style.transform=`scale(${s})`; w.style.height = c.offsetHeight*s + 'px';
+}
+document.querySelectorAll('input,textarea,select').forEach(el=> el.addEventListener('input', render));
+$('print').onclick = ()=> window.print();
+$('next').onclick = ()=>{ const n = (+$('num').value||0)+1; if(+$('of').value && n>+$('of').value){ Shop.toast('That was the last one ✨'); return } $('num').value = n; render(); Shop.toast('No. '+n) };
+addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>

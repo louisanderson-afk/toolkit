@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Idea spinner</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.slot{display:flex;flex-direction:column;gap:8px}
+.slot .k{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.slot .v{font-size:1.08rem;min-height:3em;transition:opacity .15s}
+.slot .v.spin{opacity:.25}
+.slot .row button{flex:0 0 auto;min-height:40px;font-size:.9rem;padding:6px 12px}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ Toolkit</a>
+  <header>
+    <h1>Idea spinner 🎡</h1>
+    <p class="muted" id="count"></p>
+  </header>
+
+  <div class="chips" id="themes" role="group" aria-label="Theme"></div>
+
+  <button class="primary big" id="spin">Spin ✨</button>
+
+  <section class="card" aria-live="polite">
+    <div class="slot" data-kind="posts"><span class="k">Post idea</span><p class="v"></p>
+      <div class="row"><button data-act="again">↻ Another</button><button data-act="copy">Copy</button></div></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:0">
+    <div class="slot" data-kind="captions"><span class="k">Caption</span><p class="v"></p>
+      <div class="row"><button data-act="again">↻ Another</button><button data-act="copy">Copy</button></div></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:0">
+    <div class="slot" data-kind="photos"><span class="k">Photo prompt</span><p class="v"></p>
+      <div class="row"><button data-act="again">↻ Another</button><button data-act="copy">Copy</button></div></div>
+  </section>
+
+  <label class="check"><input type="checkbox" id="addLink"> Add "link in bio" to copied captions</label>
+  <p class="note">Before posting: no faces or tattoos you'd recognise, nothing in the background that shows where you live, and run the photo through Clean Copy.</p>
+</main>
+<script src="shop.js"></script>
+<script src="ideas-data.js"></script>
+<script>
+const themes = Object.keys(IDEAS);
+let current = Shop.get('theme','any');
+const total = themes.reduce((n,t)=>n+IDEAS[t].posts.length+IDEAS[t].captions.length+IDEAS[t].photos.length,0);
+document.getElementById('count').textContent = `${total} ideas, captions and photo prompts across ${themes.length} themes.`;
+
+const chipBox = document.getElementById('themes');
+function chip(key,label){ const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.dataset.key=key;
+  b.onclick=()=>{ current=key; Shop.set('theme',key); paint(); spinAll(); }; chipBox.appendChild(b); }
+chip('any','🎲 Any');
+themes.forEach(t=>chip(t, IDEAS[t].emoji+' '+IDEAS[t].label));
+function paint(){ chipBox.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.key===current)); }
+
+const last = {};
+function pool(kind){ return current==='any' ? themes.flatMap(t=>IDEAS[t][kind]) : IDEAS[current][kind]; }
+function pick(kind){ const p=pool(kind); let v; do{ v=p[Math.floor(Math.random()*p.length)] }while(p.length>1 && v===last[kind]); last[kind]=v; return v; }
+function spinOne(slot){ const v=slot.querySelector('.v'); v.classList.add('spin'); setTimeout(()=>{ v.textContent=pick(slot.dataset.kind); v.classList.remove('spin'); },150); }
+function spinAll(){ document.querySelectorAll('.slot').forEach(spinOne); }
+
+document.querySelectorAll('.slot').forEach(slot=>{
+  slot.querySelector('[data-act=again]').onclick=()=>spinOne(slot);
+  slot.querySelector('[data-act=copy]').onclick=()=>{
+    let t=slot.querySelector('.v').textContent;
+    if(slot.dataset.kind==='captions' && document.getElementById('addLink').checked) t+=' Link in bio 🔗';
+    Shop.copy(t);
+  };
+});
+const addLink=document.getElementById('addLink');
+addLink.checked = Shop.get('addLink')==='1';
+addLink.onchange=()=>Shop.set('addLink', addLink.checked?'1':'0');
+document.getElementById('spin').onclick=spinAll;
+paint(); spinAll();
+</script>
+</body>
+</html>

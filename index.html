@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:120px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}
+.tile .ico{font-size:1.7rem;line-height:1}
+.tile b{font-family:var(--display);font-size:1.02rem}
+.tile span{color:var(--muted);font-size:.85rem;line-height:1.35}
+.tile:active{transform:scale(.98)}
+details summary{cursor:pointer;font-weight:700;font-family:var(--display);min-height:40px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="hello">Your toolkit</h1>
+    <p class="muted">Everything here runs on your phone. Nothing you type is uploaded or saved online.</p>
+  </header>
+
+  <nav class="tiles" aria-label="Tools">
+    <a class="tile" href="list.html" style="grid-column:1/-1;min-height:auto"><span class="ico" aria-hidden="true">✅</span><b>Yes, maybe, no</b><span>Tick what you're happy with, then send your answers</span></a>
+    <a class="tile" href="ideas.html"><span class="ico" aria-hidden="true">🎡</span><b>Idea spinner</b><span>Post ideas, captions and photo prompts</span></a>
+    <a class="tile" href="price.html"><span class="ico" aria-hidden="true">💷</span><b>Price &amp; profit</b><span>What to charge and what you keep</span></a>
+    <a class="tile" href="certificate.html"><span class="ico" aria-hidden="true">📜</span><b>Certificates</b><span>Numbered limited edition certificates</span></a>
+    <a class="tile" href="thanks.html"><span class="ico" aria-hidden="true">💌</span><b>Thank-you cards</b><span>Printable cards to pop in each parcel</span></a>
+    <a class="tile" href="https://louisanderson-afk.github.io/clean-copy/" style="grid-column:1/-1;min-height:auto"><span class="ico" aria-hidden="true">🧼</span><b>Clean Copy</b><span>Strip hidden location and camera details from photos before you post them</span></a>
+  </nav>
+
+  <details class="card">
+    <summary>Your shop details</summary>
+    <p class="small muted">Saved on this phone only, and used on certificates and cards.</p>
+    <label>Shop name <input id="name" autocomplete="off" placeholder="e.g. your shop name"></label>
+    <label>Sign cards as <input id="sign" autocomplete="off" placeholder="e.g. your first name"></label>
+    <label>Handle (optional) <input id="handle" autocomplete="off" placeholder="@yourhandle"></label>
+  </details>
+
+  <div class="card">
+    <h2>Keep it safe</h2>
+    <ul class="small" style="margin:0;padding-left:20px">
+      <li>Run every photo through Clean Copy before posting.</li>
+      <li>Keep payments on the platform you sell on.</li>
+      <li>No raffles or giveaways, and no fluids or body products.</li>
+      <li>Add this page to your home screen; don't post the link anywhere.</li>
+    </ul>
+  </div>
+</main>
+<script src="shop.js"></script>
+<script>
+for (const k of ['name','sign','handle']) {
+  const el = document.getElementById(k);
+  el.value = Shop.get(k);
+  el.addEventListener('input', () => { Shop.set(k, el.value.trim()); greet(); });
+}
+function greet(){ const n = Shop.get('sign') || Shop.get('name'); document.getElementById('hello').textContent = n ? `Hi ${n} 🌸` : 'Your toolkit'; }
+greet();
+</script>
+</body>
+</html>
