@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Second list</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="list.css">
+<link rel="stylesheet" href="list.css?v=3">
 </head>
 <body>
 <main>
@@ -15,11 +15,27 @@
     <h1>A bit further</h1>
     <p class="muted" id="count"></p>
   </header>
-  <p class="note">There are no right answers. "No" is always fine, you can skip anything, and you can change your mind at any time. Maybe means "ask me first". Your answers stay on this phone until you press submit. This list builds up slowly, and you can stop at any step.</p>
+  <p class="note">No is always fine, you can skip any line, and maybe means "ask me first". It builds up as you go, and you can stop and submit at any point. Nothing leaves this phone until you press submit.</p>
+  <p class="note" id="carried" hidden>This list is shorter now. Your answers are filled in where they still match, so just tap the rest.</p>
 
-  <div id="groups" class="stack"></div>
-
-  <div id="levels" class="stack"></div>
+  <section class="card lines"><div id="items"></div></section>
+  <section class="card" id="gate">
+    <h2>Nudity starts here</h2>
+    <p>The rest of the list builds up from mostly hidden nudity to full nudity, then sexual photos and clips. Before you look:</p>
+    <ul class="risks">
+      <li><b>It can't be taken back.</b> Anyone who gets a photo or clip can save it and share it for good, and some people use them as threats. The Revenge Porn Helpline (revengepornhelpline.org.uk) gives free, private help.</li>
+      <li><b>You could be recognised.</b> A face, voice, tattoo, mole or room can give you away to family, friends or work. Blur can sometimes be undone.</li>
+      <li><b>The site has to allow it.</b> It should only go on one that checks your ID and buyers' ages.</li>
+    </ul>
+    <p class="small muted">Saying yes only shows you the ideas. It isn't agreeing to any of them, and nobody should be pushing you.</p>
+    <label class="check"><input type="checkbox" id="sure"> I'm 18 or over, I've read this, and it's my own choice</label>
+    <h2>Are you sure?</h2>
+    <div class="two"><button type="button" id="goOn" disabled>Yes, I'm sure</button><button type="button" id="stop">No, stop here</button></div>
+  </section>
+  <section class="card lines" id="restCard" hidden>
+    <p class="small muted">You can still say no to every line, or <button type="button" class="link" id="hide">close and hide this part</button></p>
+    <div id="rest"></div>
+  </section>
 
   <section class="card">
     <h2>In your own words</h2>
@@ -48,67 +64,43 @@
     <button id="clear">Clear everything</button>
   </section>
 </main>
-<div class="bar"><div><span id="done" aria-live="polite"></span><a class="btn primary" href="#send">Finish</a></div></div>
+<div class="bar"><div><span id="done" aria-live="polite"></span><span class="go"><button type="button" id="skip">Next blank</button><a class="btn primary" href="#send">Finish</a></span></div></div>
 
 <script src="shop.js"></script>
 <script>
-// Step 1 is open from the start. Each later step is only offered once the one before it is open, and needs its own yes.
-// A step with "risks" shows them first, then a tick box and "are you sure?".
-const LIST = { store:'picks2', title:'My second list', groups: [
-    ['Step 1. Hinting at it: items', [
-      'Socks I had solo fun in','Knickers I had solo fun in','Gym wear I had solo fun in']],
-    ['Step 1. Hinting at it: stories and photos', [
-      'A story that hints at what I did','Telling the buyer what I did in them','Buyer suggests what I do in them','A photo from just before or after','A photo that hints at it, nothing showing']]
-  ], steps: [
-  { id:'covered', name:'Step 2. Solo fun, still covered',
-    ask:'Would you be okay with ideas about solo fun on camera or in voice notes, in your socks or underwear? You stay covered in all of them.',
-    groups: [
-      ['Step 2. Photos', ['Hand inside my knickers, nothing showing','A toy in the photo, not in use','A toy over my underwear']],
-      ['Step 2. Clips and sound', ['Voice notes about it','Voice notes during it','Clips with only my legs and socks in view','Clips in underwear, nothing showing']]
-    ] },
-  { id:'bitnude', name:'Step 3. A little nudity, mostly hidden',
-    ask:'Would you be okay with ideas where you have less on, but most of it is hidden? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['It can\'t be taken back.','Anyone who gets a photo can save it, screenshot it and share it for good, even if you delete yours.'],
-      ['You could be recognised.','A face, tattoo, birthmark, voice or room can give you away, and that could reach family, friends or work.'],
-      ['Blur isn\'t a guarantee.','It can sometimes be partly undone, and the original photo still exists.'],
-      ['Someone could use it against you.','Some people threaten to share photos. The Revenge Porn Helpline (revengepornhelpline.org.uk) gives free, private help.'],
-      ['The site has to allow it.','Many don\'t. The ones that do will check your ID, and should check buyers\' ages.']],
-    groups: [
-      ['Step 3. How it could look', ['Nude but covered by my hands or hair','Nude under a sheet or towel','Nude but blurred','In shadow or as a silhouette','In the shower or bath, nothing clear','Topless from behind','Bare bum']],
-      ['Step 3. Who could see it', ['Only buyers on a site that checks ages','Only regular buyers','Anyone who buys a photo set','Blurred teasers on social media']]
-    ] },
-  { id:'nude', name:'Step 4. Nudity on show',
-    ask:'Would you be okay with ideas where nudity isn\'t hidden? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['Everything from step 3 still applies.','It can be copied for good, and you could be recognised.'],
-      ['There\'s nothing to hide behind.','If one of these got out, there would be no blur or cover to soften it.'],
-      ['Your body can be recognised too.','Moles, scars, birthmarks and tattoos can all give you away, even with your face out of the photo.']],
-    groups: [
-      ['Step 4. How it could look', ['Topless from the front','Fully nude from behind','Fully nude from the front','Nude with only socks or stockings on','Nude in a mirror, face hidden','Nude in a short clip']],
-      ['Step 4. Custom', ['Custom nude photos for one buyer','Buyer picks the pose']]
-    ] },
-  { id:'sexy', name:'Step 5. Naughty nudity, hinted at',
-    ask:'Would you be okay with ideas that are nude and sexual, but only hint at it? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['Everything so far still applies.','It can be copied for good, and you could be recognised.'],
-      ['It\'s harder to live down.','If sexual photos got out, the effect on work, family or relationships could be bigger than with other photos.'],
-      ['Buyers may push for more.','People who buy this often ask for the next thing. You never owe anyone more than you\'ve agreed to.']],
-    groups: [
-      ['Step 5. How it could look', ['Sexier nude poses','Close-up nude photos','Nude, hinting at solo fun','Nude with a toy, not in use']]
-    ] },
-  { id:'xnude', name:'Step 6. Naughty nudity, on show',
-    ask:'This is the last step. Would you be okay with ideas that show solo fun? "Yes" shows you the risks first, then asks if you\'re sure.',
-    risks: [
-      ['Everything so far still applies.','These are the photos and clips that would be hardest on you if they got out.'],
-      ['Clips give more away.','Your voice, the way you move and the room are all harder to hide than in a photo.'],
-      ['Fewer sites allow it.','It should only ever go on a site that checks your ID and buyers\' ages, never by private message.']],
-    groups: [
-      ['Step 6. How it could look', ['Solo fun photos','Solo fun with a toy','Solo fun clips','Clips with sound','Custom clips for one buyer']],
-      ['Step 6. My limits', ['Only on a site that checks ages','Only for regular buyers','Only with a set list of what I will do']]
-    ] }
-] };
+// One running order that builds up. Everything after the === line stays hidden until the check there is passed.
+// Each line: wording | older wordings it replaces, so answers already given can carry over.
+const LIST = { store:'picks2', name:'My second list', rest:'Nudity and beyond', items:`
+Selling socks, knickers or gym wear I had solo fun in|Socks I had solo fun in|Knickers I had solo fun in|Gym wear I had solo fun in
+Telling the buyer what I did in them|A story that hints at what I did|Telling the buyer what I did in them
+Buyer suggesting what I do in them|Buyer suggests what I do in them
+A photo from just before or after, nothing showing|A photo from just before or after|A photo that hints at it, nothing showing
+A toy in the photo, not in use|A toy in the photo, not in use
+Solo fun photos in underwear, nothing showing|Hand inside my knickers, nothing showing|A toy over my underwear
+Voice notes about solo fun|Voice notes about it
+Voice notes during solo fun|Voice notes during it
+Solo fun clips in underwear, nothing showing|Clips with only my legs and socks in view|Clips in underwear, nothing showing
+===
+Nude but covered by my hands, hair or a sheet|Nude but covered by my hands or hair|Nude under a sheet or towel
+Nude but blurred, in shadow or in the shower|Nude but blurred|In shadow or as a silhouette|In the shower or bath, nothing clear
+Blurred nude teasers on social media|Blurred teasers on social media
+Topless from behind|Topless from behind
+Bare bum|Bare bum
+Topless from the front|Topless from the front
+Fully nude from behind|Fully nude from behind
+Fully nude from the front|Fully nude from the front
+Nude with only socks or stockings on|Nude with only socks or stockings on
+Nude in a mirror or short clip, face hidden|Nude in a mirror, face hidden|Nude in a short clip
+Custom nude photos, or the buyer picking the pose|Custom nude photos for one buyer|Buyer picks the pose
+Sexier or close-up nude photos|Sexier nude poses|Close-up nude photos
+Nude and hinting at solo fun|Nude, hinting at solo fun|Nude with a toy, not in use
+Solo fun photos, nude|Solo fun photos|Solo fun with a toy
+Solo fun clips, with or without sound|Solo fun clips|Clips with sound
+Custom solo fun clips for one buyer|Custom clips for one buyer
+Only selling these on a site that checks ages|Only buyers on a site that checks ages|Only on a site that checks ages
+Only selling these to regular buyers|Only regular buyers|Only for regular buyers
+Only doing what's on a set list|Only with a set list of what I will do` };
 </script>
-<script src="list.js"></script>
+<script src="list.js?v=3"></script>
 </body>
 </html>

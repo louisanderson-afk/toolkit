@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Yes, maybe, no</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="list.css">
+<link rel="stylesheet" href="list.css?v=3">
 </head>
 <body>
 <main>
@@ -16,15 +16,10 @@
     <h1>Yes, maybe, no</h1>
     <p class="muted" id="count"></p>
   </header>
-  <p class="note">There are no right answers. "No" is always fine, you can skip anything, and you can change your mind at any time. Maybe means "ask me first". Your answers stay on this phone until you press submit.</p>
+  <p class="note">No is always fine, you can skip any line, and maybe means "ask me first". Nothing leaves this phone until you press submit.</p>
+  <p class="note" id="carried" hidden>This list is shorter now. Your answers are filled in where they still match, so just tap the rest.</p>
 
-  <div id="groups" class="stack"></div>
-
-  <section class="card">
-    <label class="check"><input type="checkbox" id="more"> I'm okay with something more extreme</label>
-    <p class="small muted">This opens a naughtier set of ideas. You're still covered up in all of them, and you can still say no to any. Leave it unticked if it's not for you, or untick it to hide them again.</p>
-  </section>
-  <div id="extra" class="stack" hidden></div>
+  <section class="card lines"><div id="items"></div></section>
 
   <section class="card">
     <h2>In your own words</h2>
@@ -34,12 +29,12 @@
 
   <section class="card">
     <h2>Already off the table</h2>
-    <p class="small muted">You won't be asked about any of this here: full nudity, showing your face, body fluids or body products, meeting buyers or live video calls.</p>
+    <p class="small muted">You won't be asked about any of this here: nudity, showing your face, body fluids or body products, meeting buyers or live video calls.</p>
   </section>
 
   <section class="card" id="nextCard">
     <label class="check"><input type="checkbox" id="next"> I'm open to even more extreme things, show me</label>
-    <p class="small muted">Nothing more opens here. Ticking this means you'll be sent a second list. It starts with naughty things in your socks or underwear and builds up slowly, and the later steps include nudity. Ticking it isn't agreeing to anything on that list, and leaving it unticked is a normal answer.</p>
+    <p class="small muted">Nothing more opens here. Ticking this means you'll be sent a second list, which starts naughty and builds up slowly to nudity and sexual photos. It isn't agreeing to anything on it, and leaving it unticked is a normal answer.</p>
   </section>
   <section class="card" id="send">
     <h2>Submit your answers</h2>
@@ -57,57 +52,91 @@
     <button id="clear">Clear everything</button>
   </section>
 </main>
-<div class="bar"><div><span id="done" aria-live="polite"></span><a class="btn primary" href="#send">Finish</a></div></div>
+<div class="bar"><div><span id="done" aria-live="polite"></span><span class="go"><button type="button" id="skip">Next blank</button><a class="btn primary" href="#send">Finish</a></span></div></div>
 
 <script src="shop.js"></script>
 <script>
-// To change the list, edit the lines below.
-const MAIN = [
-  ['Socks and tights to sell', [
-    'Ankle socks','Frilly or lacy socks','Fluffy or bed socks','Knee-highs','Thigh-highs','Tights','Stockings','Fishnets']],
-  ['Underwear to sell', [
-    'Cotton knickers','Lace knickers','Thongs','High-waisted or full knickers','Boy shorts','Bralettes','Bras','Matching sets']],
-  ['Gym and sleep things to sell', [
-    'Gym socks','Sports bras','Gym shorts','Leggings','Crop tops','Sleep shorts','Sleep tops','Satin cami sets','Scrunchies']],
-  ['How long I wear things', [
-    'Worn for one day','Worn for two or three days','Worn for a week','Slept in','Worn for a workout','Worn on a night out','Worn to work','Buyer chooses the day or activity','Worn on a long walk or run','Buyer asks for extra days']],
-  ['Photos of the items', [
-    'Item on its own, not on me','Item next to a note with the date','Worn socks close up','Item being packed or wrapped','Proof photo of me wearing socks']],
-  ['Photos of me', [
-    'Feet, with socks on','Bare feet','Legs up to the knee','Hands','Sock and leg photos','Full outfit photos, face cropped out','Mirror photos, face hidden','Gym wear photos','Sleepwear photos','Photos in heels','Tattoos or birthmarks showing','Jewellery or painted nails showing','Photos taken in my home']],
-  ['Posts for social media', [
-    'Cute sock posts','Cheeky captions','Polls that let followers choose what I wear','Countdowns to an item being ready','Posting on public sites like Reddit or X','Replying to comments','Someone else helping me write posts']],
-  ['Stories that go with an item', [
-    'Sweet, everyday stories','Gym and sweaty day stories','Night out stories','Lazy day stories','Made-up stories, labelled as made up']],
-  ['Voice and video', [
-    'Friendly voice notes','Short clips of socks and feet','Packing or unboxing clips','My real voice in clips']],
-  ['Extras in the parcel', [
-    'Handwritten note','Lipstick kiss on a card','Spray of my perfume','Printed photo','Certificate with the wear dates','Cheeky "evidence bag" label','Small surprise gift','Buyer\'s name on a card']],
-  ['Buyers and custom requests', [
-    'Chatting with buyers on the selling site','Buyers choosing the item or colour','Custom photo sets','Regulars getting first pick','Bundles and discounts','Messages in the evening or at weekends','Rush orders','Posting outside the UK','Saying no without giving a reason']]
-];
-// Hidden until the "something more extreme" box is ticked.
-const EXTRA = [
-  ['More of me in photos', [
-    'Thighs','Hips and waist','Stomach','Back and shoulders','Bum, with underwear on','Cleavage, with a bra or top on']],
-  ['Underwear photos', [
-    'Knickers photos from the front','Knickers photos from behind','Bra or bralette photos','Photos in stockings','Lying on the bed','Bending over or kneeling','Worn knickers laid out on the bed','Proof photo of me wearing the underwear']],
-  ['Teasing photos, still covered', [
-    'Pulling socks up or down','Knickers peeking out of jeans or shorts','Up-the-skirt style, with knickers on','Taking off a top, with a bra on','Bra strap slipping off a shoulder','Knickers around my ankles, legs only','Holding up what I just took off','Wrapped in a sheet or towel','Oversized shirt and not much else on show','Wet T-shirt style, with something under it','Bare back, nothing else showing']],
-  ['Blurred and hidden photos', [
-    'Bum blurred, with underwear on','Chest blurred, with a bra on','Most of the photo blurred except the socks','Silhouette behind a curtain or steamy glass','An emoji or sticker over the teasing bit','"Guess what\'s under the blur" posts','Selling a clearer version of a blurred photo']],
-  ['Naughtier posts', [
-    'Flirty captions','Filthy but not explicit captions','"Dare me" posts','Underwear photos on public pages','Teasing photos only for paying buyers']],
-  ['Naughtier stories', [
-    'Date night stories','Home alone stories','Stories hinting at solo fun','Stories hinting I was with someone','Stories about the buyer','Fantasy stories, labelled as fantasy']],
-  ['Naughtier voice and video', [
-    'Flirty voice notes','Reading a naughty story aloud','Clips of me taking socks off','Clips of me taking knickers off, nothing showing','Trying-on clips, face hidden','Clips made for one buyer']],
-  ['Naughtier requests', [
-    'Flirty chat with buyers','Buyers choosing the pose','Buyers choosing the story','Being called pet names','Being a bit bossy with buyers']]
-];
-const LIST = { store:'picks', title:'My yes, maybe, no list', groups:MAIN, more:EXTRA,
-  next:{ group:'Second, more extreme list', item:"I'm open to even more extreme things, show me" } };
+// One running order, plain to cheeky to a little more extreme. Each line: wording | older wordings it replaces, so answers already given can carry over.
+const LIST = { store:'picks', name:'My list', next:{ group:'Second, more extreme list', item:"I'm open to even more extreme things, show me" }, items:`
+Selling ankle or gym socks|Ankle socks|Gym socks
+Selling fluffy or frilly socks|Frilly or lacy socks|Fluffy or bed socks
+Selling knee-highs or thigh-highs|Knee-highs|Thigh-highs
+Selling tights, stockings or fishnets|Tights|Stockings|Fishnets
+Selling gym wear|Sports bras|Gym shorts|Leggings|Crop tops
+Selling sleepwear|Sleep shorts|Sleep tops|Satin cami sets
+Selling scrunchies|Scrunchies
+Selling everyday knickers|Cotton knickers|High-waisted or full knickers|Boy shorts
+Selling lace knickers or thongs|Lace knickers|Thongs
+Selling bras, bralettes or matching sets|Bralettes|Bras|Matching sets
+Wearing something for one day|Worn for one day|Worn to work
+Wearing it for two or three days|Worn for two or three days
+Wearing it for a week|Worn for a week
+Sleeping in it|Slept in
+Working out or going for a long walk in it|Worn for a workout|Worn on a long walk or run
+Wearing it on a night out|Worn on a night out
+Buyer choosing what I do in it, or asking for extra days|Buyer chooses the day or activity|Buyer asks for extra days
+Photos or clips of the item on its own, or being packed|Item on its own, not on me|Item next to a note with the date|Item being packed or wrapped|Packing or unboxing clips
+A handwritten note or the buyer's name on a card|Handwritten note|Buyer's name on a card
+A certificate with the wear dates|Certificate with the wear dates
+Small extras, like a printed photo or little gift|Printed photo|Small surprise gift
+My perfume or a lipstick kiss on a card|Lipstick kiss on a card|Spray of my perfume
+Buyers choosing the item or colour|Buyers choosing the item or colour
+Deals, and first pick for regulars|Regulars getting first pick|Bundles and discounts
+Rush orders|Rush orders
+Posting outside the UK|Posting outside the UK
+Chatting with buyers on the selling site|Chatting with buyers on the selling site
+Messages in the evening or at weekends|Messages in the evening or at weekends
+Saying no without giving a reason|Saying no without giving a reason
+Cute posts and polls on social media|Cute sock posts|Polls that let followers choose what I wear|Countdowns to an item being ready
+Posting on public sites like Reddit or X|Posting on public sites like Reddit or X
+Replying to comments|Replying to comments
+Someone else helping me write posts|Someone else helping me write posts
+Everyday stories that go with an item|Sweet, everyday stories|Gym and sweaty day stories|Lazy day stories
+Night out or date night stories|Night out stories|Date night stories
+Made-up stories, labelled as made up|Made-up stories, labelled as made up
+Photos of my hands, with jewellery or painted nails|Hands|Jewellery or painted nails showing
+Photos of my feet, with socks on|Feet, with socks on|Worn socks close up|Proof photo of me wearing socks
+Photos of my bare feet|Bare feet
+Photos of my legs, up to the knee|Legs up to the knee|Sock and leg photos
+Photos in heels|Photos in heels
+Outfit or mirror photos, face hidden|Full outfit photos, face cropped out|Mirror photos, face hidden
+Gym wear or sleepwear photos|Gym wear photos|Sleepwear photos
+Photos taken in my home|Photos taken in my home
+Tattoos or birthmarks showing|Tattoos or birthmarks showing
+My real voice, in voice notes or clips|Friendly voice notes|My real voice in clips
+Short clips of my socks and feet|Short clips of socks and feet|Clips of me taking socks off
+Custom photos for one buyer|Custom photo sets
+Cheeky or flirty captions|Cheeky captions|Flirty captions
+A cheeky "evidence bag" label|Cheeky "evidence bag" label
+Flirty voice notes or chat with buyers|Flirty voice notes|Flirty chat with buyers
+Thighs, hips, stomach or back in photos|Thighs|Hips and waist|Stomach|Back and shoulders
+Pulling my socks or stockings up or down|Pulling socks up or down|Photos in stockings
+An oversized shirt and not much else on show|Oversized shirt and not much else on show
+Knickers peeking out, or a bra strap slipping down|Knickers peeking out of jeans or shorts|Bra strap slipping off a shoulder
+Cleavage, with a bra or top on|Cleavage, with a bra or top on
+Showing the underwear someone bought, on me|Proof photo of me wearing the underwear
+Underwear photos from the front|Knickers photos from the front|Bra or bralette photos
+A bum picture, with underwear on|Bum, with underwear on|Knickers photos from behind
+Teasing photos with a blur or emoji on them|Bum blurred, with underwear on|Chest blurred, with a bra on|Most of the photo blurred except the socks|An emoji or sticker over the teasing bit|"Guess what's under the blur" posts
+Trying-on clips, face hidden|Trying-on clips, face hidden
+Bare back, or wrapped in a sheet or towel|Bare back, nothing else showing|Wrapped in a sheet or towel
+Silhouette behind a curtain or steamy glass|Silhouette behind a curtain or steamy glass
+Underwear poses, like lying on the bed or kneeling|Lying on the bed|Bending over or kneeling
+Taking off a top, with a bra on|Taking off a top, with a bra on
+Wet T-shirt style, with something under it|Wet T-shirt style, with something under it
+Up-the-skirt style, with knickers on|Up-the-skirt style, with knickers on
+Showing off knickers I've just taken off|Knickers around my ankles, legs only|Holding up what I just took off|Worn knickers laid out on the bed
+Clips of me taking knickers off, nothing showing|Clips of me taking knickers off, nothing showing
+Pet names, or being a bit bossy with buyers|Being called pet names|Being a bit bossy with buyers
+Filthy captions and "dare me" posts|Filthy but not explicit captions|"Dare me" posts
+Buyers choosing the pose or the story|Buyers choosing the pose|Buyers choosing the story
+Custom clips for one buyer, still covered|Clips made for one buyer
+Teasing photos that buyers pay to see|Teasing photos only for paying buyers|Selling a clearer version of a blurred photo
+Underwear photos on public pages|Underwear photos on public pages
+Naughty stories, written or read aloud|Reading a naughty story aloud|Home alone stories|Fantasy stories, labelled as fantasy|Stories about the buyer
+Stories hinting I was with someone|Stories hinting I was with someone
+Stories hinting at solo fun|Stories hinting at solo fun` };
 </script>
-<script src="list.js?v=2"></script>
+<script src="list.js?v=3"></script>
 </body>
 </html>
