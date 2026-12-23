@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Price &amp; profit</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 .money{position:relative}
 .money input{padding-left:28px}
@@ -27,8 +28,8 @@
 </head>
 <body>
 <main>
-  <a class="back" href="./">‹ Toolkit</a>
-  <header><h1>Price &amp; profit 💷</h1>
+  <a class="back" href="./">‹ More tools</a>
+  <header><h1>Price &amp; profit</h1>
     <p class="muted">Work out what to charge and what you actually keep. Your numbers are remembered on this phone.</p></header>
 
   <section class="card">
@@ -72,7 +73,6 @@
       <dt>Platform takes</dt><dd id="oFee"></dd>
       <dt>Item, packaging and postage</dt><dd id="oCosts"></dd>
     </dl>
-    <div class="keep" id="keepBox"><span>You keep</span><b id="oKeep"></b></div>
     <p class="small muted" id="oMargin"></p>
     <button id="copyLine">Copy price line for a listing</button>
   </section>
@@ -84,17 +84,17 @@
   </section>
 
   <button id="reset" class="big">Reset to defaults</button>
+  <div class="keep stay" id="keepBox"><span>You keep</span><b id="oKeep"></b></div>
 </main>
-<script src="shop.js"></script>
+<script src="shop.js?v=2"></script>
 <script>
 const TYPE_BASE = {socks:15, underwear:20, gym:30, other:20};
 const DEFAULTS = {type:'socks', base:15, days:1, perDay:5, cost:2, pack:0.5, post:1.55, feePct:20, feeFixed:0, buyerPost:false, target:20,
   addons:[
     {name:'Gym session in them', price:5, on:false},
     {name:'Extra photo set', price:5, on:false},
-    {name:'Numbered certificate', price:3, on:false},
     {name:'Gift wrap', price:2, on:false},
-    {name:'Handwritten thank-you card', price:0, on:true}
+    {name:'Handwritten note', price:0, on:false}
   ]};
 let S;
 try{ S = Object.assign(structuredClone(DEFAULTS), JSON.parse(Shop.get('price','{}'))) }catch(e){ S = structuredClone(DEFAULTS) }
@@ -156,5 +156,6 @@ $('copyLine').onclick = ()=> Shop.copy($('copyLine').dataset.text);
 $('reset').onclick = ()=>{ S = structuredClone(DEFAULTS); load(); calc(); Shop.toast('Reset') };
 load(); calc();
 </script>
+<script src="nav.js" data-tab=""></script>
 </body>
 </html>
